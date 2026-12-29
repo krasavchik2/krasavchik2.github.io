@@ -1,0 +1,3360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лабораторная № 2 — Изучение явления электромагнитной индукции</title>
+  <style>
+:root {
+  --navy: #10233f;
+  --navy-2: #183763;
+  --ink: #17243a;
+  --muted: #64748b;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --line: #dbe4ee;
+  --teal: #0d9488;
+  --teal-dark: #0f766e;
+  --teal-soft: #e6f7f5;
+  --blue: #2563eb;
+  --blue-soft: #eaf1ff;
+  --amber: #d97706;
+  --amber-soft: #fff7e6;
+  --red: #dc2626;
+  --red-soft: #feecec;
+  --green: #16a34a;
+  --shadow: 0 6px 24px rgba(15, 35, 63, .07);
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Inter, Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { margin: 0; line-height: 1.22; }
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -.2px; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+p { margin: 6px 0 10px; }
+ol { margin: 8px 0 16px; padding-left: 22px; }
+ol li { margin-bottom: 9px; }
+
+.topbar {
+  background: linear-gradient(115deg, #0d1e38 0%, #15325a 65%, #114e5c 100%);
+  color: #fff;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 3px solid var(--teal);
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 50px; height: 50px; border-radius: 13px;
+  display: grid; place-items: center;
+  font-size: 31px; font-weight: 700; color: #5eead4;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+}
+.eyebrow { text-transform: uppercase; letter-spacing: 1.2px; font-size: 11px; color: #93c5fd; font-weight: 700; margin-bottom: 3px; }
+.section-kicker { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--teal-dark); margin-bottom: 4px; }
+.top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.progress-pill { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 6px 11px; min-width: 142px; font-size: 12px; }
+.progress-track { height: 4px; background: rgba(255,255,255,.18); border-radius: 4px; margin-top: 5px; overflow: hidden; }
+#progressBar { height: 100%; width: 0%; background: #2dd4bf; transition: width .3s; }
+
+.btn {
+  border: 1px solid transparent; border-radius: 9px; padding: 8px 13px;
+  font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background .15s, transform .08s, border-color .15s, box-shadow .15s;
+  background: #fff; color: var(--ink); text-decoration: none;
+}
+.btn:hover { filter: brightness(.97); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: var(--teal-dark); filter: none; }
+.btn-accent { background: #f59e0b; color: #1e293b; }
+.btn-accent:hover { background: #d97706; color: #fff; filter: none; }
+.btn-light { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.22); }
+.btn-light:hover { background: rgba(255,255,255,.2); filter: none; }
+.btn-ghost { background: #f8fafc; border-color: var(--line); color: #334155; }
+.btn-danger-ghost { background: #fff; border-color: #fecaca; color: #b91c1c; }
+.btn-sm { padding: 6px 10px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 12px; }
+.full-width { width: 100%; }
+.mt-6 { margin-top: 6px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.main-tabs {
+  background: #fff; padding: 0 22px; display: flex; gap: 4px;
+  border-bottom: 1px solid var(--line); overflow-x: auto; position: sticky; top: 0; z-index: 30;
+}
+.main-tab {
+  border: 0; background: none; padding: 13px 15px 11px; font-weight: 600; color: var(--muted);
+  border-bottom: 3px solid transparent; white-space: nowrap; font-size: 13px;
+}
+.main-tab:hover { color: var(--ink); background: #f8fafc; }
+.main-tab.active { color: var(--teal-dark); border-bottom-color: var(--teal); }
+.count-badge { background: var(--blue-soft); color: var(--blue); border-radius: 20px; padding: 1px 7px; font-size: 11px; }
+
+main { max-width: 1640px; margin: 0 auto; padding: 16px 20px 40px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 16px; margin-bottom: 14px;
+}
+.card-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.card-title-row.compact { align-items: center; margin-bottom: 10px; }
+.muted { color: var(--muted); margin: 3px 0; }
+.small { font-size: 12px; }
+.tag { font-size: 11px; font-weight: 800; background: var(--blue-soft); color: var(--blue); padding: 4px 9px; border-radius: 20px; white-space: nowrap; }
+
+/* Steps */
+.workflow-card { padding: 14px 16px 12px; }
+.workflow-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.stage-nav { display: flex; gap: 6px; }
+.step-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+.step-chip {
+  flex: 1 0 auto; min-width: 92px; border: 1px solid var(--line); background: #f8fafc; border-radius: 9px;
+  padding: 6px 8px; text-align: left; color: #475569; position: relative;
+}
+.step-chip b { display: block; font-size: 12px; color: var(--ink); }
+.step-chip small { font-size: 10px; display: block; line-height: 1.2; }
+.step-chip.active { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 2px rgba(13,148,136,.12); }
+.step-chip.done::after { content: "✓"; position: absolute; top: 4px; right: 6px; color: var(--green); font-weight: 900; }
+.step-chip.done { background: #f2fbf5; }
+.instruction-box {
+  background: #f8fafc; border-left: 4px solid var(--teal); border-radius: 7px; padding: 9px 12px;
+  display: flex; justify-content: space-between; gap: 16px; align-items: center;
+}
+.instruction-text { font-size: 13px; }
+.instruction-text b { color: var(--navy); }
+.done-check { white-space: nowrap; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+/* Layout */
+.sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) 352px; gap: 14px; align-items: start; }
+.left-column, .right-column { min-width: 0; }
+.right-column { position: sticky; top: 52px; }
+.apparatus-card { padding: 0; overflow: hidden; }
+.apparatus-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 9px 12px; border-bottom: 1px solid var(--line); background: #fbfcfe;
+}
+.sim-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.icon-btn {
+  border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 5px 9px;
+  font-size: 12px; font-weight: 600; color: #334155;
+}
+.icon-btn span { margin-left: 2px; }
+.icon-btn.play { background: var(--teal-soft); border-color: #99e5dc; color: var(--teal-dark); }
+.readout-chip { background: #eef2f7; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.view-toggles { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #475569; }
+.view-toggles label { cursor: pointer; white-space: nowrap; }
+
+.scene-wrap { position: relative; background: #f7fafc; width: 100%; }
+#sceneSvg { width: 100%; height: auto; display: block; min-height: 380px; touch-action: none; user-select: none; }
+#sceneSvg .draggable { cursor: grab; }
+#sceneSvg .draggable:active { cursor: grabbing; }
+#sceneSvg .clickable { cursor: pointer; }
+.scene-status {
+  position: absolute; left: 12px; top: 10px; background: rgba(16,35,63,.9); color: #fff;
+  font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 7px; pointer-events: none;
+}
+.scene-hint {
+  position: absolute; right: 12px; bottom: 9px; background: rgba(255,255,255,.9); border: 1px solid var(--line);
+  color: #475569; font-size: 11px; padding: 4px 8px; border-radius: 6px; pointer-events: none;
+}
+.apparatus-card.fullscreen {
+  position: fixed; inset: 8px; z-index: 100; margin: 0; display: flex; flex-direction: column; box-shadow: 0 0 0 100vmax rgba(15,23,42,.55);
+}
+.apparatus-card.fullscreen .scene-wrap { flex: 1; display: flex; align-items: center; }
+.apparatus-card.fullscreen #sceneSvg { max-height: calc(100vh - 180px); }
+
+.meter-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
+.meter-mini { padding: 9px 12px; border-right: 1px solid var(--line); }
+.meter-mini:last-child { border-right: 0; }
+.meter-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.meter-mini strong { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--navy); }
+.meter-mini strong.pos { color: var(--teal-dark); }
+.meter-mini strong.neg { color: #d97706; }
+.chart-box { padding: 7px 12px 8px; background: #fbfcfe; }
+.chart-caption { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.dot.blue { background: var(--blue); } .dot.amber { background: #f59e0b; }
+#chartSvg { width: 100%; height: 68px; display: block; background: #fff; border: 1px solid #edf2f7; border-radius: 6px; }
+
+/* Lenz */
+.law-badge { background: #dcfce7; color: #166534; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 20px; }
+.law-badge.idle { background: #f1f5f9; color: #64748b; }
+.law-badge.manual { background: var(--amber-soft); color: #b45309; }
+.lenz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.lenz-step { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fbfdff; position: relative; }
+.lenz-step .num { width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.lenz-step h4 { margin: 0 0 4px; font-size: 12px; color: #334155; }
+.lenz-step p { margin: 0; font-size: 12px; }
+.lenz-step .big-arrow { font-size: 20px; font-weight: 900; display: block; margin: 3px 0; }
+.arrow-blue { color: #2563eb; } .arrow-orange { color: #ea580c; } .arrow-green { color: #16a34a; } .arrow-gray { color: #94a3b8; }
+.lenz-summary { margin-top: 10px; background: var(--teal-soft); color: #134e4a; border-radius: 8px; padding: 9px 12px; font-size: 13px; }
+.quiz-box { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 9px; }
+.quiz-box summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--navy-2); }
+.quiz-body { padding-top: 6px; }
+.quiz-controls { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; align-items: end; }
+.quiz-controls label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+.quiz-result { margin-top: 8px; font-size: 13px; font-weight: 600; }
+
+/* Controls */
+.ctrl-section { border-bottom: 1px solid #edf2f7; padding: 8px 0 11px; margin-bottom: 3px; }
+.ctrl-section:first-child { padding-top: 0; }
+.ctrl-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.ctrl-title { font-weight: 700; font-size: 12px; color: #334155; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; }
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.btn-grid.three { grid-template-columns: repeat(3, 1fr); }
+.btn-grid .btn { padding: 8px 6px; font-size: 12px; }
+.btn.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.pole-n { background: var(--red-soft); color: #b91c1c; border-color: #fecaca; }
+.btn.pole-n.selected { background: var(--red); color: #fff; border-color: var(--red); }
+.btn.pole-s { background: var(--blue-soft); color: #1d4ed8; border-color: #bfdbfe; }
+.btn.pole-s.selected { background: var(--blue); color: #fff; border-color: var(--blue); }
+.slider-label { display: flex; justify-content: space-between; font-size: 12px; margin: 7px 0 3px; color: #334155; }
+.slider-label b { color: var(--navy); }
+input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+input[type="number"], input[type="text"], select, textarea {
+  border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 9px; background: #fff; color: var(--ink); width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid rgba(13,148,136,.25); border-color: var(--teal); }
+.compact-input { padding: 4px 6px !important; font-size: 12px; }
+.status-note { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-top: 8px; color: #475569; }
+.status-note.amber { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+.status-note.green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.switch-row { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; cursor: pointer; margin-bottom: 9px; font-weight: 600; }
+.manual-inputs { border-left: 3px solid #f59e0b; padding-left: 9px; margin-bottom: 10px; font-size: 12px; }
+.manual-inputs label { display: block; margin-bottom: 5px; color: #475569; }
+.manual-two { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.disabled-block { opacity: .42; pointer-events: none; }
+.scenario-list { display: flex; flex-direction: column; gap: 6px; }
+.scenario-btn { justify-content: flex-start; text-align: left; width: 100%; font-weight: 600; font-size: 12px; }
+.scenario-btn small { margin-left: auto; color: var(--muted); font-weight: 500; }
+
+/* Journal */
+.toolbar-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.file-label input { display: none; }
+.add-row-form { background: #f8fafc; border: 1px solid var(--line); border-radius: 11px; padding: 13px; margin-bottom: 14px; }
+.add-row-form h3 { margin-bottom: 10px; }
+.form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.form-grid label { font-size: 11px; font-weight: 600; color: #475569; display: flex; flex-direction: column; gap: 4px; }
+.span-2 { grid-column: span 2; } .span-4 { grid-column: span 4; }
+.form-actions { margin-top: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.inline-check { font-size: 12px; color: #475569; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.data-table { width: 100%; border-collapse: collapse; min-width: 1180px; font-size: 12px; }
+.data-table th { background: var(--navy); color: #fff; padding: 9px 7px; text-align: left; font-weight: 600; position: sticky; top: 0; }
+.data-table td { border-bottom: 1px solid #e8eef5; padding: 6px; vertical-align: middle; }
+.data-table tr:hover td { background: #f8fafc; }
+.data-table td input, .data-table td select, .data-table td textarea { padding: 5px 6px; font-size: 12px; border-color: transparent; background: transparent; }
+.data-table td input:hover, .data-table td select:hover, .data-table td textarea:hover, .data-table td input:focus, .data-table td select:focus, .data-table td textarea:focus { border-color: #cbd5e1; background: #fff; }
+.data-table td textarea { min-width: 230px; resize: vertical; min-height: 34px; }
+.badge-src { display: inline-block; padding: 2px 7px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+.badge-src.stand { background: var(--blue-soft); color: var(--blue); }
+.badge-src.user { background: #fef3c7; color: #92400e; }
+.row-del { border: 0; background: none; color: #ef4444; font-size: 17px; }
+.pole-pill { font-weight: 800; }
+.pole-pill.N { color: var(--red); } .pole-pill.S { color: var(--blue); }
+.conclusion-box { margin-top: 14px; background: var(--teal-soft); border-radius: 10px; padding: 12px; }
+.conclusion-box textarea { margin-top: 6px; background: #fff; }
+
+/* Schemes */
+.select-control { width: auto; min-width: 265px; }
+.clean-scheme-box { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+.clean-scheme-box svg { max-width: 100%; height: auto; max-height: 540px; }
+.scheme-explain { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.scheme-explain > div { background: #f8fafc; border-radius: 8px; padding: 10px; font-size: 13px; border: 1px solid var(--line); }
+.sketch-tools { gap: 5px; }
+.tool-btn { border: 1px solid var(--line); background: #f8fafc; border-radius: 7px; padding: 5px 8px; font-size: 12px; }
+.tool-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+#sketchColor { width: 34px; height: 31px; padding: 2px; }
+#sketchCanvas { width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; touch-action: none; cursor: crosshair; display: block; }
+
+/* Method */
+.method-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; align-items: start; }
+.formula { text-align: center; font-size: 24px; background: #f8fafc; border: 1px solid var(--line); padding: 12px; border-radius: 10px; margin: 10px 0; font-family: Georgia, serif; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: 17px; text-align: center; line-height: 1.1; }
+.frac span:first-child { border-bottom: 1px solid currentColor; padding: 0 4px 2px; }
+.theory-list { padding-left: 20px; margin: 8px 0; }
+.theory-list li { margin-bottom: 9px; }
+
+/* Modal & Toast */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 200; display: grid; place-items: center; padding: 20px; }
+.modal-backdrop[hidden] { display: none; }
+.modal { max-width: 700px; width: 100%; margin: 0; }
+.close-btn { border: 0; background: #f1f5f9; width: 32px; height: 32px; border-radius: 8px; font-size: 22px; }
+.modal-body p { margin-bottom: 12px; }
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 80px); opacity: 0;
+  background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  z-index: 300; transition: all .25s; font-weight: 600; font-size: 13px; pointer-events: none; max-width: 90vw;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+.print-only { display: none; }
+@media print {
+  body { background: #fff; font-size: 11px; }
+  .topbar, .main-tabs, main, .modal-backdrop, .toast { display: none !important; }
+  .print-only { display: block !important; }
+  .print-only h1 { font-size: 20px; margin-bottom: 6px; }
+  .print-only h2 { font-size: 15px; margin: 12px 0 6px; }
+  .print-only table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-bottom: 10px; }
+  .print-only th, .print-only td { border: 1px solid #333; padding: 4px; text-align: left; vertical-align: top; }
+  .print-only th { background: #eee !important; }
+  .print-schemes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .print-schemes svg { width: 100%; height: auto; border: 1px solid #999; }
+  .page-break { break-before: page; }
+}
+@media (max-width: 1200px) {
+  .sim-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+  .lenz-grid { grid-template-columns: 1fr 1fr; }
+  .quiz-controls { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 920px) {
+  .sim-layout, .method-grid { grid-template-columns: 1fr; }
+  .right-column { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .right-column .control-card { grid-column: span 2; }
+  .meter-strip { grid-template-columns: 1fr 1fr; }
+  .meter-mini:nth-child(2) { border-right: 0; }
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .span-2, .span-4 { grid-column: span 2; }
+  .scheme-explain { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  h1 { font-size: 17px; } h2 { font-size: 17px; }
+  main { padding: 10px; }
+  .topbar { padding: 12px; }
+  .right-column { display: block; }
+  .lenz-grid, .quiz-controls, .form-grid { grid-template-columns: 1fr; }
+  .span-2, .span-4 { grid-column: span 1; }
+  .instruction-box { flex-direction: column; align-items: flex-start; }
+  .scene-hint { display: none; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Φ</div>
+      <div>
+        <div class="eyebrow">Физика · Виртуальная лаборатория № 2</div>
+        <h1>Изучение явления электромагнитной индукции</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="progress-pill" title="Выполнение пунктов методички">
+        <span id="progressText">0 / 10 пунктов</span>
+        <div class="progress-track"><div id="progressBar"></div></div>
+      </div>
+      <button class="btn btn-light" id="btnTheoryTop">Краткая теория</button>
+      <button class="btn btn-accent" id="btnPrintTop">Печать отчёта</button>
+    </div>
+  </header>
+
+  <nav class="main-tabs" aria-label="Разделы лабораторной">
+    <button class="main-tab active" data-tab="stand">🔬 Виртуальный стенд</button>
+    <button class="main-tab" data-tab="journal">📋 Таблица показаний <span class="count-badge" id="journalCount">0</span></button>
+    <button class="main-tab" data-tab="schemes">✏️ Схемы Л.3–Л.5 и зарисовка</button>
+    <button class="main-tab" data-tab="method">📖 Задание и подсказки</button>
+  </nav>
+
+  <main>
+    <!-- ==================== СТЕНД ==================== -->
+    <section id="tab-stand" class="tab-panel active">
+      <div class="workflow-card card">
+        <div class="workflow-head">
+          <div>
+            <span class="section-kicker" id="stageKicker">Подготовительный этап</span>
+            <h2 id="stageTitle">П. 1. Сборка схемы Л.3, калибровка гальванометра и полюсов</h2>
+          </div>
+          <div class="stage-nav">
+            <button class="btn btn-ghost btn-sm" id="prevStep">← Назад</button>
+            <button class="btn btn-primary btn-sm" id="nextStep">Следующий пункт →</button>
+          </div>
+        </div>
+        <div class="step-strip" id="stepStrip"></div>
+        <div class="instruction-box">
+          <div class="instruction-text" id="instructionText"></div>
+          <label class="done-check"><input type="checkbox" id="stepDoneCheck"> Пункт выполнен</label>
+        </div>
+      </div>
+
+      <div class="sim-layout">
+        <div class="left-column">
+          <div class="card apparatus-card">
+            <div class="apparatus-toolbar">
+              <div class="sim-controls">
+                <button class="icon-btn play" id="btnRun" title="Пуск">▶ <span>Пуск</span></button>
+                <button class="icon-btn" id="btnPause" title="Пауза">⏸ <span>Пауза</span></button>
+                <button class="icon-btn" id="btnReset" title="Сброс установки">↺ <span>Сброс</span></button>
+                <div class="readout-chip">t = <b id="simTime">0,0</b> с</div>
+                <div class="readout-chip">Действий: <b id="actionCounter">0</b></div>
+              </div>
+              <div class="view-toggles">
+                <label><input type="checkbox" id="showFields" checked> Поле B</label>
+                <label><input type="checkbox" id="showLabels" checked> Подписи</label>
+                <button class="btn btn-ghost btn-xs" id="btnFullscreen" title="Развернуть стенд">⛶</button>
+              </div>
+            </div>
+
+            <div class="scene-wrap" id="sceneWrap">
+              <svg id="sceneSvg" viewBox="0 0 1100 590" role="img" aria-label="Интерактивная схема лабораторной установки"></svg>
+              <div class="scene-status" id="sceneStatus">Схема Л.3 · Ключ разомкнут</div>
+              <div class="scene-hint" id="sceneHint">Можно перетаскивать сердечник мышью прямо на схеме</div>
+            </div>
+
+            <div class="meter-strip">
+              <div class="meter-mini">
+                <span class="meter-label">Ток через гальванометр</span>
+                <strong id="liveCurrent">0,00 мкА</strong>
+              </div>
+              <div class="meter-mini">
+                <span class="meter-label">Стрелка</span>
+                <strong id="liveDeflection">не отклоняется</strong>
+              </div>
+              <div class="meter-mini">
+                <span class="meter-label">Концы катушки (левый / правый)</span>
+                <strong id="livePoles">— / —</strong>
+              </div>
+              <div class="meter-mini">
+                <span class="meter-label">Последний импульс</span>
+                <strong id="livePeak">0,0 мкА</strong>
+              </div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-caption">
+                <span>График показаний гальванометра I(t), мкА</span>
+                <span class="chart-legend"><i class="dot blue"></i> мгновенное &nbsp; <i class="dot amber"></i> ручной ввод</span>
+              </div>
+              <svg id="chartSvg" viewBox="0 0 1000 95" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+
+          <div class="card lenz-card">
+            <div class="card-title-row">
+              <div>
+                <span class="section-kicker">Проверка правила Ленца</span>
+                <h3>Почему стрелка отклоняется именно так</h3>
+              </div>
+              <span class="law-badge" id="lenzStatusBadge">Правило Ленца выполняется ✓</span>
+            </div>
+            <div class="lenz-grid" id="lenzGrid"></div>
+            <div class="lenz-summary" id="lenzSummary"></div>
+
+            <details class="quiz-box" id="quizDetails">
+              <summary>🎯 Проверь себя перед открытием ответа (самопроверка)</summary>
+              <div class="quiz-body">
+                <p>Для текущего движения/действия выберите ожидаемый результат:</p>
+                <div class="quiz-controls">
+                  <label>Стрелка гальванометра
+                    <select id="quizNeedle">
+                      <option value="right">вправо (+)</option>
+                      <option value="left">влево (−)</option>
+                      <option value="none">не отклонится</option>
+                    </select>
+                  </label>
+                  <label>Индукционный ток создаёт поле внутри катушки
+                    <select id="quizField">
+                      <option value="left">влево ←</option>
+                      <option value="right">вправо →</option>
+                      <option value="none">поле не создаётся</option>
+                    </select>
+                  </label>
+                  <label>Левый конец рабочей катушки
+                    <select id="quizPole">
+                      <option value="N">N (северный)</option>
+                      <option value="S">S (южный)</option>
+                      <option value="none">полюс не образуется</option>
+                    </select>
+                  </label>
+                  <button class="btn btn-primary" id="btnCheckQuiz">Проверить</button>
+                </div>
+                <div class="quiz-result" id="quizResult"></div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <aside class="right-column">
+          <!-- Контекстная панель управления заполняется из JS -->
+          <div class="card control-card">
+            <div class="card-title-row compact">
+              <h3>Управление установкой</h3>
+              <span class="tag" id="circuitTag">Рис. Л.3</span>
+            </div>
+            <div id="contextControls"></div>
+          </div>
+
+          <div class="card quick-card">
+            <div class="card-title-row compact">
+              <h3>Быстрые сценарии</h3>
+              <span class="muted small">1 клик = опыт</span>
+            </div>
+            <div id="quickScenarios" class="scenario-list"></div>
+          </div>
+
+          <div class="card manual-card">
+            <div class="card-title-row compact">
+              <div>
+                <h3>Свои показания</h3>
+                <p class="muted small">Можно вписать реальные данные из класса</p>
+              </div>
+            </div>
+            <label class="switch-row">
+              <input type="checkbox" id="manualMode">
+              <span>Показывать мои показания на стрелке и шкале</span>
+            </label>
+            <div id="manualInputs" class="manual-inputs disabled-block">
+              <label>Ток на шкале, мкА (−30…+30)
+                <input type="text" inputmode="decimal" id="manualCurrent" value="12" placeholder="например, -12,5">
+              </label>
+              <div class="range-preview"><input type="range" id="manualCurrentRange" min="-30" max="30" step="0.5" value="12"></div>
+              <div class="manual-two">
+                <label>Левый конец
+                  <select id="manualLeftPole"><option value="N">N</option><option value="S">S</option><option value="—">—</option></select>
+                </label>
+                <label>Правый конец
+                  <select id="manualRightPole"><option value="N">N</option><option value="S">S</option><option value="—">—</option></select>
+                </label>
+              </div>
+            </div>
+            <button class="btn btn-primary full-width" id="btnCapture">＋ Записать текущее показание в таблицу</button>
+            <button class="btn btn-ghost full-width mt-6" id="btnGoJournal">Открыть таблицу и вписать свою строку →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== ЖУРНАЛ ==================== -->
+    <section id="tab-journal" class="tab-panel">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <span class="section-kicker">Протокол лабораторной работы</span>
+            <h2>Таблица наблюдений и собственных показаний</h2>
+            <p class="muted">Любую ячейку можно изменить. Строки «Стенд» записаны автоматически, строки «Мои» введены вами.</p>
+          </div>
+          <div class="toolbar-wrap">
+            <button class="btn btn-primary" id="btnExportCsv">⬇ Скачать CSV (Excel)</button>
+            <button class="btn btn-ghost" id="btnExportJson">Резервная копия JSON</button>
+            <label class="btn btn-ghost file-label">Импорт JSON<input type="file" id="importJson" accept=".json,application/json"></label>
+            <button class="btn btn-danger-ghost" id="btnClearJournal">Очистить</button>
+          </div>
+        </div>
+
+        <form class="add-row-form" id="addRowForm">
+          <h3>Вписать свои показания вручную</h3>
+          <div class="form-grid">
+            <label class="span-2">Пункт / условие опыта
+              <select id="newStepSelect"></select>
+            </label>
+            <label class="span-2">Что делали (своя формулировка)
+              <input type="text" id="newAction" placeholder="Например: вдвигаю северный полюс в катушку" required>
+            </label>
+            <label>Отклонение стрелки
+              <select id="newDirection">
+                <option value="вправо (+)">вправо (+)</option>
+                <option value="влево (−)">влево (−)</option>
+                <option value="нет отклонения">нет отклонения</option>
+              </select>
+            </label>
+            <label>Показание, мкА (можно с запятой)
+              <input type="text" inputmode="decimal" id="newCurrent" placeholder="например, -14,5">
+            </label>
+            <label>Левый конец
+              <select id="newLeftPole"><option value="N">N</option><option value="S">S</option><option value="—">—</option></select>
+            </label>
+            <label>Правый конец
+              <select id="newRightPole"><option value="S">S</option><option value="N">N</option><option value="—">—</option></select>
+            </label>
+            <label class="span-4">Вывод / примечание (например, как проверили правило Ленца)
+              <input type="text" id="newNote" placeholder="Индуктивный ток своим полем противодействует увеличению магнитного потока…">
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent">＋ Добавить мою строку</button>
+            <label class="inline-check"><input type="checkbox" id="fillExampleOnBlank" checked> Если поле вывода пустое — подставить шаблон вывода</label>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table class="data-table" id="journalTable">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Пункт</th>
+                <th>Действие / условие</th>
+                <th>Стрелка G</th>
+                <th>I, мкА</th>
+                <th>Левый конец</th>
+                <th>Правый конец</th>
+                <th>Вывод / правило Ленца</th>
+                <th>Источник</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="journalBody"></tbody>
+          </table>
+        </div>
+        <div class="conclusion-box">
+          <label><b>Общий вывод по работе (можно редактировать и вставить в отчёт):</b>
+            <textarea id="generalConclusion" rows="4"></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== СХЕМЫ ==================== -->
+    <section id="tab-schemes" class="tab-panel">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <span class="section-kicker">Для тетради и отчёта</span>
+            <h2>Схемы опытов по рисункам Л.3, Л.4 и Л.5</h2>
+            <p class="muted">Чёрно-белые схемы с обозначениями тока, полюсов, магнитного поля и направления движения.</p>
+          </div>
+          <div class="toolbar-wrap">
+            <select id="schemeSelect" class="select-control">
+              <option value="L3">Рис. Л.3 — калибровка (подг. этап)</option>
+              <option value="L4N_in">Рис. Л.4 — полюс N вдвигается</option>
+              <option value="L4N_out">Рис. Л.4 — полюс N выдвигается</option>
+              <option value="L4S_in">Рис. Л.4 — полюс S вдвигается</option>
+              <option value="L4S_out">Рис. Л.4 — полюс S выдвигается</option>
+              <option value="L5_close">Рис. Л.5 — ключ замыкается</option>
+              <option value="L5_open">Рис. Л.5 — ключ размыкается</option>
+            </select>
+            <button class="btn btn-primary" id="btnDownloadSchemeSvg">Скачать схему SVG</button>
+            <button class="btn btn-ghost" id="btnPrintScheme">Печать схемы</button>
+          </div>
+        </div>
+        <div id="cleanSchemeBox" class="clean-scheme-box"></div>
+        <div class="scheme-explain" id="schemeExplain"></div>
+      </div>
+
+      <div class="card sketch-card">
+        <div class="card-title-row">
+          <div>
+            <h3>Холст «Зарисуйте схему опыта» (п. 3 и п. 7)</h3>
+            <p class="muted small">Нарисуйте схему мышью или сохраните готовую схему сверху на холст.</p>
+          </div>
+          <div class="toolbar-wrap sketch-tools">
+            <button class="tool-btn active" data-tool="pen">✎ Карандаш</button>
+            <button class="tool-btn" data-tool="line">╱ Линия</button>
+            <button class="tool-btn" data-tool="arrow">➔ Стрелка</button>
+            <button class="tool-btn" data-tool="eraser">⌫ Ластик</button>
+            <input type="color" id="sketchColor" value="#14213d" title="Цвет">
+            <button class="btn btn-ghost btn-sm" id="btnPutSchemeOnCanvas">Вставить выбранную схему</button>
+            <button class="btn btn-ghost btn-sm" id="btnClearSketch">Очистить</button>
+            <button class="btn btn-primary btn-sm" id="btnSaveSketch">Скачать PNG</button>
+          </div>
+        </div>
+        <canvas id="sketchCanvas" width="1100" height="470"></canvas>
+      </div>
+    </section>
+
+    <!-- ==================== МЕТОДИЧКА ==================== -->
+    <section id="tab-method" class="tab-panel">
+      <div class="method-grid">
+        <article class="card">
+          <span class="section-kicker">Оригинальное задание</span>
+          <h2>№ 2. Изучение явления электромагнитной индукции</h2>
+          <p><b>Цель работы:</b> изучить одно из самых важных явлений электромагнетизма — явление электромагнитной индукции.</p>
+          <p><b>Оборудование:</b> источник тока, гальванометр, катушка 1, железный сердечник, U-образный магнит, магнитная стрелка, реостат, ключ, витки проволоки или катушка 2 (большего диаметра), соединительные провода.</p>
+          <h3>Подготовительный этап</h3>
+          <ol>
+            <li>Соберите схему согласно рисунку Л.3. В катушку вставьте железный сердечник. Замкните цепь, заметьте, в какую сторону отклонится стрелка гальванометра. С помощью магнитной стрелки установите расположение магнитных полюсов катушки. В дальнейшем по направлению отклонения стрелки гальванометра можно судить о магнитных полюсах катушки с током.</li>
+            <li>Отключите от цепи реостат и ключ, замкните гальванометр на катушку, сохранив порядок соединения их клемм.</li>
+          </ol>
+          <h3>Порядок выполнения работы</h3>
+          <ol>
+            <li>Приставьте сердечник к одному из полюсов U-образного магнита и вдвиньте внутрь катушки (рис. Л.4), наблюдая за стрелкой гальванометра.</li>
+            <li>Повторите наблюдение, выдвигая сердечник из катушки, а также меняя полюсы магнита.</li>
+            <li>Зарисуйте схему опыта и проверьте выполнение правила Ленца в каждом случае.</li>
+            <li>Наденьте вторую катушку (или витки проволоки) на первую так, чтобы их оси совпадали. Замкните гальванометр на витки или вторую катушку (рис. Л.5).</li>
+            <li>Вставьте в обе катушки железный сердечник и присоедините первую катушку через выключатель и реостат к источнику питания (рис. Л.5).</li>
+            <li>Замыкая и размыкая ключ, наблюдайте за отклонением стрелки гальванометра.</li>
+            <li>Зарисуйте схему опыта и проверьте выполнение правила Ленца.</li>
+          </ol>
+          <button class="btn btn-primary" id="btnMethodToStand">Перейти к выполнению на стенде</button>
+        </article>
+
+        <div class="method-side">
+          <article class="card theory-card">
+            <span class="section-kicker">Шпаргалка</span>
+            <h3>Главные правила, которые проверяются</h3>
+            <div class="formula">ℰ<sub>i</sub> = −N · <span class="frac"><span>ΔΦ</span><span>Δt</span></span> &nbsp;&nbsp;(I<sub>и</sub> ∝ ℰ<sub>i</sub>)</div>
+            <ul class="theory-list">
+              <li><b>Ток есть только при изменении магнитного потока.</b> Пока сердечник движется — стрелка отклонена. Остановили сердечник или ключ давно замкнут — стрелка возвращается в ноль.</li>
+              <li><b>Правило Ленца:</b> индукционный ток имеет такое направление, при котором его магнитное поле противодействует изменению магнитного потока, вызвавшего этот ток.</li>
+              <li><b>Приближение полюса:</b> ближний к магниту конец катушки получает <i>одноимённый</i> полюс — магнит и катушка отталкиваются.</li>
+              <li><b>Удаление полюса:</b> ближний конец катушки получает <i>разноимённый</i> полюс — катушка притягивает удаляющийся магнит.</li>
+              <li><b>Калибровка подг. этапа:</b> в нашем стенде в схеме Л.3 при замыкании ключа ток идёт так, что стрелка отклоняется <b>вправо</b>, а правый конец катушки становится <b>N</b> (левый — S). Порядок клемм при переходе к Л.4 сохраняется.</li>
+              <li><b>Опыт с двумя катушками:</b> при замыкании ключа в катушке 1 ток возрастает; при размыкании — убывает. Поэтому направления тока в катушке 2 при замыкании и размыкании <b>противоположны</b>.</li>
+            </ul>
+          </article>
+          <article class="card table-matrix-card">
+            <h3>Шпаргалка всех 4 случаев Ленца (п. 3)</h3>
+            <div id="staticLenzMatrix"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно теории -->
+  <div class="modal-backdrop" id="theoryModal" hidden>
+    <div class="modal card">
+      <div class="card-title-row">
+        <h2>Как работать с виртуальной лабораторией</h2>
+        <button class="close-btn" id="closeTheoryModal">×</button>
+      </div>
+      <div class="modal-body">
+        <p><b>1. Идите по шагам сверху</b> — от подготовительного этапа до п. 7. Нажимая «Замкнуть ключ», «Вдвинуть», «Выдвинуть» или кнопки быстрых сценариев, вы увидите движение, поле, полюса и отклонение стрелки.</p>
+        <p><b>2. Стрелка возвращается в ноль не сразу</b> — это инерция прибора. После остановки сердечника или установления постоянного тока индукционный ток равен нулю, и стрелка останавливается на нуле.</p>
+        <p><b>3. Хотите записать свои данные из реального кабинета?</b> Включите переключатель «Показывать мои показания на стрелке и шкале» и введите ток — стрелка повернётся к вашему значению. Либо сразу добавьте строку на вкладке «Таблица показаний». Все ячейки таблицы редактируются двойным щелчком/кликом.</p>
+        <p><b>4. Схемы и отчёт.</b> Вкладка «Схемы Л.3–Л.5» позволяет скачать готовую схему или зарисовать её самому. Кнопка «Печать отчёта» формирует аккуратный документ с таблицей, схемами и выводом (можно сохранить в PDF).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div id="printArea" class="print-only"></div>
+
+  
+  
+  
+<script>
+/* Физическая модель и сценарии лабораторной № 2 */
+window.LabModel = (() => {
+  const STEPS = [
+    {
+      id: 'p1', short: 'Подг. 1', small: 'Схема Л.3', group: 'Подготовительный этап',
+      title: 'Подг. 1. Схема Л.3: замыкание цепи, стрелка Г и магнитная стрелка',
+      text: 'Собрана цепь по <b>рис. Л.3</b>: источник → ключ → реостат → катушка 1 с железным сердечником → гальванометр. Нажмите <b>«Замкнуть ключ»</b>, запомните сторону отклонения стрелки (она остаётся отклонённой при постоянном токе), затем нажмите <b>«Проверить магнитной стрелкой»</b> и определите полюса катушки.',
+      mode: 'prep'
+    },
+    {
+      id: 'p2', short: 'Подг. 2', small: 'Переключение', group: 'Подготовительный этап',
+      title: 'Подг. 2. Переход к схеме Л.4 с сохранением клемм гальванометра',
+      text: 'Реостат, ключ и источник <b>отключены</b>. Гальванометр замкнут непосредственно на катушку 1, <b>порядок соединения клемм сохранён</b>: красная клемма «+» Г соединена с тем же выводом катушки, что и в Л.3. Теперь вправо стрелка отклоняется при том же направлении тока через Г, что и при калибровке.',
+      mode: 'induction'
+    },
+    {
+      id: 'w1', short: 'П. 1', small: 'Вдвигание', group: 'Порядок выполнения работы',
+      title: 'П. 1. Сердечник к полюсу U-образного магнита и вдвигание в катушку',
+      text: 'Сердечник приставлен к полюсу U-образного магнита и намагничен (на нём появились полюса N и S). Нажмите <b>«Вдвинуть в катушку»</b> и следите за стрелкой Г. Запомните: стрелка отклоняется <b>только во время движения</b>, после остановки возвращается к нулю.',
+      mode: 'induction'
+    },
+    {
+      id: 'w2', short: 'П. 2а', small: 'Выдвигание', group: 'Порядок выполнения работы',
+      title: 'П. 2. Повторение наблюдения: выдвигание сердечника из катушки',
+      text: 'Сердечник находится внутри катушки. Нажмите <b>«Выдвинуть из катушки»</b>. Сравните направление отклонения стрелки с вдвиганием: при тех же полюсах сердечника оно <b>изменится на противоположное</b>, ведь магнитный поток теперь убывает.',
+      mode: 'induction'
+    },
+    {
+      id: 'w2b', short: 'П. 2б', small: 'Смена полюсов', group: 'Порядок выполнения работы',
+      title: 'П. 2. Меняем полюсы: сердечник у другого полюса магнита',
+      text: 'Приставьте сердечник к <b>другому полюсу</b> U-образного магнита (кнопки N / S в панели управления) или нажмите «Развернуть сердечник». Повторите вдвигание и выдвигание. Смена полюса меняет направление магнитного потока и направление отклонения стрелки.',
+      mode: 'induction'
+    },
+    {
+      id: 'w3', short: 'П. 3', small: 'Схема и Ленц', group: 'Порядок выполнения работы',
+      title: 'П. 3. Зарисовка схемы Л.4 и проверка правила Ленца во всех случаях',
+      text: 'Используйте быстрые сценарии «N вдвигается», «N выдвигается», «S вдвигается», «S выдвигается». Для каждого сверьте 4 карточки Ленца ниже стенда, проверьте себя в блоке «Проверь себя» и откройте <b>«Схемы и зарисовка»</b>, чтобы сохранить схемы или нарисовать свою.',
+      mode: 'induction'
+    },
+    {
+      id: 'w4', short: 'П. 4', small: 'Катушка 2 и Г', group: 'Порядок выполнения работы',
+      title: 'П. 4. Соосная катушка 2 большего диаметра и подключение к ней гальванометра',
+      text: 'На первую катушку нужно надеть вторую катушку (или витки проволоки) большего диаметра так, чтобы <b>оси совпадали</b>, и замкнуть гальванометр на вторую катушку (рис. Л.5). Нажмите <b>«Надеть катушку 2 и подключить Г»</b>.',
+      mode: 'mutual'
+    },
+    {
+      id: 'w5', short: 'П. 5', small: 'Сердечник и цепь', group: 'Порядок выполнения работы',
+      title: 'П. 5. Общий железный сердечник и питание первой катушки через ключ и реостат',
+      text: 'В обе катушки вставлен общий железный сердечник. Первая (первичная) катушка подключена к источнику через <b>ключ и реостат</b>, гальванометр — только во вторичной цепи. Убедитесь, что ключ пока <b>разомкнут</b> и стрелка Г стоит на нуле. Можно изменить ток реостатом или надеть/снять сердечник.',
+      mode: 'mutual'
+    },
+    {
+      id: 'w6', short: 'П. 6', small: 'Ключ: замкнуть / разомкнуть', group: 'Порядок выполнения работы',
+      title: 'П. 6. Наблюдения при замыкании и размыкании ключа',
+      text: 'По очереди нажмите <b>«Замкнуть ключ»</b>, дождитесь возврата стрелки в ноль, затем <b>«Разомкнуть ключ»</b>. При замыкании стрелка отклоняется в одну сторону, при размыкании — <b>в противоположную</b>. Пока ток постоянен, стрелка на нуле. Попробуйте также подвигать реостат при замкнутом ключе!',
+      mode: 'mutual'
+    },
+    {
+      id: 'w7', short: 'П. 7', small: 'Схема Л.5 и Ленц', group: 'Порядок выполнения работы',
+      title: 'П. 7. Зарисовка схемы Л.5 и проверка правила Ленца для обеих катушек',
+      text: 'Для замыкания и размыкания ключа проверьте: направление поля первичной катушки B₁, изменение потока во вторичной катушке, направление B_инд (против изменения), полюса концов катушки 2 и сторону отклонения стрелки. Сохраните схему <b>Л.5</b> и заполните таблицу/вывод.',
+      mode: 'mutual'
+    }
+  ];
+
+  const DEFAULT_CONCLUSION =
+    'В ходе работы изучено явление электромагнитной индукции. Установлено, что электрический ток в замкнутой катушке (гальванометре) возникает только при изменении магнитного потока через неё: при движении намагниченного сердечника, изменении его полюсов, а также при изменении тока в соседней катушке (замыкании/размыкании ключа, перемещении реостата). При постоянном магнитном потоке стрелка гальванометра стоит на нуле. ' +
+    'Направление индукционного тока подчиняется правилу Ленца: индукционный ток своим магнитным полем противодействует изменению внешнего магнитного потока. При увеличении потока поле индукционного тока направлено против внешнего поля (ближний к подносящемуся полюсу магнита конец катушки получает одноимённый полюс и отталкивает магнит); при уменьшении потока — сонаправлено внешнему полю (катушка притягивает удаляющийся магнит). Во всех опытах правило Ленца подтвердилось.';
+
+  const state = {
+    stepIndex: 0,
+    running: true,
+    simTime: 0,
+    actionCount: 0,
+    showFields: true,
+    showLabels: true,
+    manualMode: false,
+    manualCurrent: 12,
+    manualLeftPole: 'S',
+    manualRightPole: 'N',
+
+    // Подготовительный этап — схема Л.3
+    prepKey: false,
+    prepVoltage: 4.5,
+    prepR: 10,
+    prepCore: true,
+    prepReverse: false,
+    compassSide: 'right',
+    compassVisible: false,
+    prepI: 0, // знак уже учитывает переполюсовку источника
+
+    // Индукция при движении сердечника — схема Л.4
+    corePos: 0,          // 0 — касается магнита снаружи; 1 — глубоко в катушке
+    prevCorePos: 0,
+    coreVelocity: 0,     // в ед. ползунка / с
+    magnetized: true,
+    magnetStrength: 1,
+    leadingPole: 'N',    // правый (передний при вдвигании слева) конец сердечника
+    magnetPole: 'N',     // активный полюс U-магнита, к которому приставлен сердечник
+    magnetAttached: true,
+    prevPhi: 0,
+    phiRate: 0,
+
+    // Две катушки — схема Л.5
+    coil2Mounted: true,
+    coil2Anim: 1,        // 0..1 надевание
+    coreIn: true,
+    coreFactor: 1,       // сглаженный коэффициент вставки сердечника
+    powerConnected: true,
+    keyClosed: false,
+    supplyU: 6,
+    rheostatR: 12,
+    reversePrimary: false,
+    secondaryTurns: 1.6,
+    iPrimary: 0,         // со знаком; >0 означает поле внутри катушки 1 вправо
+    prevPhi2: 0,
+
+    // Гальванометр
+    galvI: 0,
+    galvVel: 0,
+    modelCurrent: 0,     // мгновенный «целевой» ток до инерции стрелки
+    lastPeak: 0,
+    actionPeak: 0,
+    peakSnapshot: null,
+    currentAction: 'Исходное состояние',
+
+    // Анимация действий
+    motion: null,
+    pendingLog: null,
+
+    // Результаты самопроверки
+    quizScore: { correct: 0, total: 0 },
+
+    // Колбэки подключает app.js
+    onAutoLog: null,
+    onAction: null
+  };
+
+  function resetAll() {
+    Object.assign(state, {
+      simTime: 0, running: true, galvI: 0, galvVel: 0, modelCurrent: 0, actionPeak: 0,
+      lastPeak: 0, peakSnapshot: null, motion: null, pendingLog: null, currentAction: 'Сброс установки',
+      prepI: 0, coreVelocity: 0, phiRate: 0
+    });
+    setupStep(state.stepIndex, true);
+  }
+
+  function cancelMotion() {
+    state.motion = null;
+  }
+
+  function flushPendingLog() {
+    if (!state.pendingLog) return;
+    const p = state.pendingLog;
+    state.pendingLog = null;
+    const snap = p.snapshot || makeSnapshot({
+      action: p.label,
+      current: p.isStatic ? p.staticCurrent : state.actionPeak,
+      usePeak: !p.isStatic,
+      note: p.note
+    });
+    if (p.always || Math.abs(snap.current) >= 0.5 || p.allowZero) {
+      snap.stepIndex = p.stepIndex;
+      if (state.onAutoLog) state.onAutoLog(snap);
+    }
+  }
+
+  function startMotion(target, duration, label, onDone, opts = {}) {
+    flushPendingLog();
+    state.actionCount += 1;
+    state.currentAction = label;
+    state.actionPeak = 0;
+    state.peakSnapshot = null;
+    state.running = true;
+    state.motion = {
+      kind: opts.kind || 'generic',
+      startTime: state.simTime,
+      duration: Math.max(0.15, duration),
+      from: opts.from !== undefined ? opts.from : state.corePos,
+      to: target,
+      label,
+      onDone: onDone || null,
+      logAfter: opts.logAfter !== false,
+      note: opts.note || '',
+      allowZero: !!opts.allowZero,
+      stepIndex: state.stepIndex
+    };
+    if (state.onAction) state.onAction(label);
+  }
+
+  // Универсальные действия стенда
+  const actions = {
+    prepToggleKey(force) {
+      const next = force !== undefined ? force : !state.prepKey;
+      if (next === state.prepKey) return;
+      cancelMotion();
+      flushPendingLog();
+      state.prepKey = next;
+      state.actionCount++;
+      state.currentAction = next ? 'Схема Л.3: замыкание ключа' : 'Схема Л.3: размыкание ключа (ток прекращается)';
+      state.actionPeak = 0;
+      const vSign = state.prepReverse ? -1 : 1;
+      state.pendingLog = {
+        isStatic: true, staticCurrent: 0, dynamicStatic: true,
+        label: state.currentAction, due: state.simTime + 1.15, stepIndex: state.stepIndex,
+        note: next
+          ? `Цепь замкнута: установился постоянный ток, стрелка Г держится ${vSign > 0 ? 'вправо' : 'влево'} от нуля. Намагниченная катушка показывает полюса магнитной стрелкой.`
+          : 'Ключ разомкнут: ток в цепи исчез, полюса катушки с током исчезли, стрелка Г вернулась в ноль.',
+        allowZero: true, staticSign: vSign
+      };
+      if (state.onAction) state.onAction(state.currentAction);
+    },
+
+    prepCheckCompass(side) {
+      if (side) state.compassSide = side;
+      state.compassVisible = true;
+      const p = getPhysicalPoles();
+      const where = state.compassSide === 'right' ? 'справа от катушки' : 'слева от катушки';
+      const poleNear = state.compassSide === 'right' ? p.right : p.left;
+      state.currentAction = `Магнитная стрелка ${where}: ${describeCompass()}`;
+      if (!state.prepKey || Math.abs(state.prepI) < 0.02) {
+        state.pendingLog = {
+          isStatic: true, staticCurrent: 0, label: 'Магнитная стрелка: тока нет', due: state.simTime + 0.15,
+          stepIndex: state.stepIndex, note: 'Тока в катушке нет — катушка не намагничена, магнитная стрелка не показывает полюсов катушки.', allowZero: true, staticSign: 1
+        };
+      } else {
+        state.pendingLog = {
+          isStatic: true, staticCurrent: getTargetCurrent(), label: `Магнитная стрелка ${where}: ближний полюс катушки ${poleNear}`,
+          due: state.simTime + 0.2, stepIndex: state.stepIndex,
+          note: `Стрелка Г отклонена ${vWord(getTargetCurrent())}; магнитная стрелка ${where} показала: ближний конец катушки — ${poleNear}, противоположный — ${poleNear === 'N' ? 'S' : 'N'}. Северный конец компаса притягивается к южному полюсу катушки.`,
+          allowZero: true, staticSign: 1
+        };
+      }
+    },
+
+    touchMagnet(pole) {
+      if (pole) state.magnetPole = pole;
+      cancelMotion();
+      flushPendingLog();
+      // Левый торец касается полюса магнита -> наводится разноимённый, свободный правый получает одноимённый полюсу магнита
+      state.leadingPole = state.magnetPole;
+      state.magnetized = true;
+      state.magnetStrength = 1;
+      state.magnetAttached = true;
+      state.corePos = 0;
+      state.prevCorePos = 0;
+      state.coreVelocity = 0;
+      state.actionCount++;
+      state.currentAction = `Сердечник приставлен к полюсу ${state.magnetPole} магнита и намагничен (правый конец ${state.leadingPole})`;
+      toastFromModel(`Сердечник намагничен: левый конец ${state.leadingPole === 'N' ? 'S' : 'N'}, свободный правый — ${state.leadingPole}`);
+      if (state.onAction) state.onAction(state.currentAction);
+    },
+
+    detachMagnet() {
+      state.magnetAttached = false;
+    },
+
+    flipCore() {
+      state.leadingPole = state.leadingPole === 'N' ? 'S' : 'N';
+      state.magnetized = true;
+      state.magnetStrength = 1;
+      state.actionCount++;
+      state.currentAction = `Полюса сердечника изменены: правый (вводимый) конец теперь ${state.leadingPole}`;
+      toastFromModel(state.currentAction);
+      if (state.onAction) state.onAction(state.currentAction);
+    },
+
+    insertCore(opts = {}) {
+      if (state.corePos >= 0.84) {
+        state.corePos = 0;
+        state.prevCorePos = 0;
+        state.prevPhi = computePhi1();
+      }
+      const speedFactor = opts.speed || 1;
+      startMotion(0.88, 1.65 / speedFactor, `Вдвигание сердечника (передний полюс ${state.leadingPole}) в катушку`, () => {
+        state.magnetAttached = false;
+      }, {
+        kind: 'insert',
+        note: `Сердечник полюсом ${state.leadingPole} вдвигается в катушку: магнитный поток меняется, во время движения стрелка Г отклоняется ${vWord(-1)} либо по знаку потока (см. столбец). После остановки стрелка возвращается в ноль.`
+      });
+      // Уточняем направление ожидаемого импульса для подписи
+      if (state.motion) {
+        const inDir = -Math.sign(state.leadingPole === 'N' ? 1 : -1); // ток при вдвигании: mDir>0 => I<0
+        state.motion.note = `Полюс ${state.leadingPole} приближается к катушке слева и вдвигается в неё. Во время движения стрелка отклоняется ${inDir < 0 ? 'влево (−)' : 'вправо (+)'} (макс. импульс в столбце I); после остановки стрелка возвращается в ноль — поток перестал меняться.`;
+      }
+    },
+
+    removeCore(opts = {}) {
+      if (state.corePos <= 0.14) {
+        state.corePos = 0.88;
+        state.prevCorePos = 0.88;
+        state.prevPhi = computePhi1();
+      }
+      const speedFactor = opts.speed || 1;
+      const lead = state.leadingPole;
+      const emfSign = -(-(lead === 'N' ? 1 : -1)); // выдвигание: dPhi/dt имеет знак -mDir => I = -dPhi/dt имеет знак mDir
+      const dirText = (lead === 'N') ? 'вправо (+)' : 'влево (−)';
+      startMotion(0, 1.65 / speedFactor, `Выдвигание сердечника (передний полюс ${lead}) из катушки`, null, {
+        kind: 'remove',
+        note: `Сердечник с ближним полюсом ${lead} выдвигается из катушки влево: поток уменьшается, стрелка Г отклоняется ${dirText} (в сторону, противоположную вдвиганию того же полюса). После удаления сердечника поток постоянен и стрелка возвращается в ноль.`
+      });
+    },
+
+    setCorePositionInstant(p) {
+      cancelMotion();
+      state.corePos = Math.max(0, Math.min(1, p));
+      state.prevCorePos = state.corePos;
+      state.coreVelocity = 0;
+      state.prevPhi = computePhi1();
+      state.phiRate = 0;
+    },
+
+    mountCoil2() {
+      cancelMotion();
+      flushPendingLog();
+      state.coil2Mounted = true;
+      state.coil2Anim = 0.01;
+      state.motion = {
+        kind: 'mount', startTime: state.simTime, duration: 1.0, from: 0, to: 1,
+        label: 'Вторая катушка надета соосно на первую, гальванометр подключён к катушке 2',
+        logAfter: false, onDone: null
+      };
+      state.actionCount++;
+      state.currentAction = 'Вторая катушка (большего диаметра) надета на первую, оси совпадают; Г замкнут на катушку 2';
+      if (state.onAction) state.onAction(state.currentAction);
+    },
+
+    prepareMutualCircuit() {
+      cancelMotion();
+      flushPendingLog();
+      state.coil2Mounted = true;
+      state.coil2Anim = 1;
+      state.coreIn = true;
+      state.powerConnected = true;
+      state.keyClosed = false;
+      state.actionCount++;
+      state.currentAction = 'Схема Л.5 собрана: общий сердечник вставлен, катушка 1 подключена через реостат и разомкнутый ключ';
+      state.galvI = 0; state.galvVel = 0;
+      toastFromModel('Схема Л.5 готова: сердечник вставлен, ключ разомкнут. Можно выполнять п. 6!');
+      if (state.onAction) state.onAction(state.currentAction);
+    },
+
+    toggleKey(force) {
+      if (!state.coil2Mounted) actions.mountCoil2();
+      if (!state.powerConnected) state.powerConnected = true;
+      if (!state.coreIn && force !== 'noAutoCore') { /* оставляем выбор пользователя */ }
+      const next = force !== undefined ? force : !state.keyClosed;
+      if (next === state.keyClosed) {
+        toastFromModel(next ? 'Ключ уже замкнут. Сначала разомкните его.' : 'Ключ уже разомкнут. Сначала замкните его.');
+        return;
+      }
+      cancelMotion();
+      flushPendingLog();
+      state.keyClosed = next;
+      state.actionCount++;
+      state.currentAction = next
+        ? `Схема Л.5: замыкание ключа (ток в катушке 1 возрастает до ${(state.supplyU / (state.rheostatR + 4)).toFixed(2)} А)`
+        : 'Схема Л.5: размыкание ключа (ток в катушке 1 убывает до нуля)';
+      state.actionPeak = 0;
+      state.pendingLog = {
+        isStatic: false, label: state.currentAction, due: state.simTime + 1.65,
+        stepIndex: state.stepIndex,
+        note: next
+          ? 'При замыкании ключа ток I₁ в первичной катушке нарастает, магнитный поток через катушку 2 увеличивается → кратковременный индукционный ток. При постоянном токе стрелка снова на нуле.'
+          : 'При размыкании ключа ток I₁ в первичной катушке убывает, магнитный поток через катушку 2 уменьшается → кратковременный ток противоположного направления (стрелка качнулась в другую сторону).',
+        allowZero: true
+      };
+      if (state.onAction) state.onAction(state.currentAction);
+    },
+
+    reversePrimary() {
+      state.reversePrimary = !state.reversePrimary;
+      state.actionCount++;
+      state.currentAction = state.reversePrimary
+        ? 'Источник катушки 1 переподключён: поле B₁ направлено влево (правый конец катушки 1 — S)'
+        : 'Полярность источника катушки 1 стандартная: поле B₁ направлено вправо (правый конец катушки 1 — N)';
+      toastFromModel(state.currentAction);
+      if (state.onAction) state.onAction(state.currentAction);
+    },
+
+    toggleCoreIn() {
+      cancelMotion();
+      flushPendingLog();
+      state.coreIn = !state.coreIn;
+      state.actionCount++;
+      state.currentAction = state.coreIn ? 'Железный сердечник вставляется в обе катушки' : 'Железный сердечник вынимается из катушек';
+      state.pendingLog = {
+        isStatic: false, label: state.currentAction, due: state.simTime + 1.7,
+        stepIndex: state.stepIndex, allowZero: true,
+        note: state.coreIn
+          ? 'Вставка сердечника в замкнутую по току первичную цепь усиливает магнитное поле и поток в катушке 2 — наблюдается индукционный импульс. Если первичный ток равен нулю, сердечник сам по себе тока не создаёт.'
+          : 'Удаление сердечника уменьшает магнитный поток, если в первичной катушке есть ток; в пустой катушке сердечник остаётся немагниченным.'
+      };
+    },
+
+    captureNow(note) {
+      const cur = state.manualMode ? Number(state.manualCurrent) : state.galvI;
+      return makeSnapshot({
+        action: state.manualMode ? `Ручной ввод показаний (${state.currentAction})` : `Запись с прибора: ${state.currentAction}`,
+        current: cur,
+        usePeak: false,
+        note: note || ''
+      });
+    }
+  };
+
+  // Быстрые сценарии (самодостаточные)
+  function runScenario(id) {
+    if (id === 'prep_close') {
+      if (state.prepKey) actions.prepToggleKey(false);
+      setTimeout(() => actions.prepToggleKey(true), 80);
+    } else if (id === 'prep_open') {
+      actions.prepToggleKey(false);
+    } else if (id.startsWith('L4_')) {
+      const [, pole, motion] = id.split('_');
+      state.magnetPole = pole;
+      actions.touchMagnet(pole);
+      if (motion === 'in') {
+        setTimeout(() => actions.insertCore(), 40);
+      } else {
+        // Сначала мгновенно ставим сердечник внутрь (без индукционного рывка при телепортации)
+        state.corePos = 0.88;
+        state.prevCorePos = 0.88;
+        state.prevPhi = computePhi1();
+        setTimeout(() => actions.removeCore(), 40);
+      }
+    } else if (id === 'L5_close') {
+      ensureMutualReady();
+      if (state.keyClosed) actions.toggleKey(false);
+      setTimeout(() => actions.toggleKey(true), state.keyClosed ? 350 : 30);
+    } else if (id === 'L5_open') {
+      ensureMutualReady();
+      if (!state.keyClosed) {
+        state.keyClosed = true;
+        state.iPrimary = state.supplyU / (state.rheostatR + 4) * (state.reversePrimary ? -1 : 1);
+        state.prevPhi2 = state.iPrimary * state.coreFactor;
+        setTimeout(() => actions.toggleKey(false), 80);
+      } else {
+        actions.toggleKey(false);
+      }
+    } else if (id === 'L5_steady') {
+      ensureMutualReady();
+      if (!state.keyClosed) actions.toggleKey(true);
+      state.pendingLog = null;
+      setTimeout(() => {
+        const snap = makeSnapshot({
+          action: 'Ключ замкнут, ток в катушке 1 постоянный (установившийся режим)',
+          current: 0, usePeak: false,
+          note: 'Несмотря на наличие сильного магнитного поля и сердечника, стрелка Г стоит на нуле: магнитный поток через катушку 2 не меняется (ΔΦ = 0), индукционного тока нет.'
+        });
+        snap.stepIndex = 8;
+        if (state.onAutoLog) state.onAutoLog(snap);
+      }, 1700);
+    } else if (id === 'L5_rheostat') {
+      ensureMutualReady();
+      if (!state.keyClosed) actions.toggleKey(true);
+      setTimeout(() => {
+        cancelMotion();
+        state.rheostatR = state.rheostatR > 20 ? 10 : 28;
+        state.actionCount++;
+        state.currentAction = `Движение ползунка реостата при замкнутом ключе: R = ${state.rheostatR} Ом (ток I₁ меняется)`;
+        state.pendingLog = {
+          isStatic: false, label: state.currentAction, due: state.simTime + 1.5, stepIndex: 8, allowZero: true,
+          note: 'Даже при замкнутом ключе изменение сопротивления реостата меняет ток I₁ в первичной катушке, а значит, магнитный поток через вторичную катушку. Поэтому стрелка Г снова отклоняется!'
+        };
+      }, state.keyClosed ? 100 : 1200);
+    }
+  }
+
+  function ensureMutualReady() {
+    cancelMotion();
+    state.coil2Mounted = true;
+    state.coil2Anim = 1;
+    state.coreIn = true;
+    state.coreFactor = 1;
+    state.powerConnected = true;
+  }
+
+  // Переход между пунктами методички
+  function setupStep(index, forceReset = false) {
+    state.stepIndex = Math.max(0, Math.min(STEPS.length - 1, index));
+    const s = STEPS[state.stepIndex];
+    cancelMotion();
+    flushPendingLog();
+    state.galvI = 0; state.galvVel = 0; state.galvVel = 0;
+
+    if (s.mode === 'prep') {
+      state.prepKey = false; state.prepI = 0; state.compassVisible = false; state.compassSide = 'right';
+    } else if (s.id === 'p2') {
+      state.corePos = 0; state.prevCorePos = 0; state.leadingPole = 'N'; state.magnetPole = 'N';
+      state.magnetized = true; state.magnetAttached = true; state.magnetStrength = 1;
+      state.prevPhi = computePhi1(); state.phiRate = 0;
+    } else if (s.mode === 'induction') {
+      if (s.id === 'w1') {
+        state.magnetPole = 'N'; state.leadingPole = 'N'; state.magnetized = true; state.magnetAttached = true;
+        state.corePos = 0; state.prevCorePos = 0;
+      } else if (s.id === 'w2') {
+        state.corePos = 0.88; state.prevCorePos = 0.88;
+      } else if (s.id === 'w2b') {
+        state.corePos = 0; state.prevCorePos = 0;
+      } else if (s.id === 'w3') {
+        state.corePos = 0; state.prevCorePos = 0;
+      }
+      state.prevPhi = computePhi1(); state.phiRate = 0;
+    } else if (s.mode === 'mutual') {
+      state.keyClosed = false; state.iPrimary = 0; state.prevPhi2 = 0;
+      state.galvI = 0; state.galvVel = 0;
+      if (s.id === 'w4') {
+        state.coil2Mounted = false; state.coil2Anim = 0;
+        state.coreIn = false; state.coreFactor = 0; state.powerConnected = false;
+      } else if (s.id === 'w5') {
+        state.coil2Mounted = true; state.coil2Anim = 1;
+        state.coreIn = true; state.coreFactor = 1; state.powerConnected = true;
+      } else {
+        state.coil2Mounted = true; state.coil2Anim = 1;
+        state.coreIn = true; state.coreFactor = 1; state.powerConnected = true;
+      }
+    }
+    state.currentAction = s.short + ': установка готова';
+  }
+
+  function computePhi1() {
+    const left = 245 + state.corePos * 290;
+    const right = left + 200;
+    const overlap = Math.max(0, Math.min(right, 735) - Math.max(left, 475));
+    const f = Math.pow(Math.min(1, overlap / 200), 0.9);
+    const mDir = state.leadingPole === 'N' ? 1 : -1;
+    return state.magnetized ? mDir * f * state.magnetStrength : 0;
+  }
+
+  function step(dtRaw) {
+    if (!state.running) return;
+    const dt = Math.min(0.05, Math.max(0.001, dtRaw));
+    state.simTime += dt;
+
+    // Движения, запускаемые кнопками
+    if (state.motion) {
+      const m = state.motion;
+      const u = Math.min(1, (state.simTime - m.startTime) / m.duration);
+      // Плавный разгон и торможение (плавная колоколообразная скорость) для правдоподобного импульса
+      const smooth = u * u * (3 - 2 * u);
+      if (m.kind === 'insert' || m.kind === 'remove') {
+        state.corePos = m.from + (m.to - m.from) * smooth;
+      } else if (m.kind === 'mount') {
+        state.coil2Anim = smooth;
+      }
+      if (u >= 1) {
+        const done = m.onDone;
+        state.motion = null;
+        if (done) done();
+      }
+    } else if (state.coil2Mounted && state.coil2Anim < 1) {
+      state.coil2Anim = Math.min(1, state.coil2Anim + dt * 1.8);
+    }
+
+    // Скорость изменения положения сердечника (работает и для ползунка, и для перетаскивания мышью)
+    const rawV = (state.corePos - state.prevCorePos) / dt;
+    state.prevCorePos = state.corePos;
+    state.coreVelocity = state.coreVelocity * 0.55 + rawV * 0.45;
+
+    // Ток в схеме Л.3 (RL-переходный процесс)
+    const rTot = state.prepR + (state.prepCore ? 4.5 : 7.5);
+    const targetPrepI = state.prepKey ? (state.prepVoltage / rTot) * (state.prepReverse ? -1 : 1) : 0;
+    state.prepI += (targetPrepI - state.prepI) * (1 - Math.exp(-dt / 0.14));
+
+    // Поток и ЭДС в схеме Л.4: ℰ = -dΦ/dt
+    const phi1 = computePhi1();
+    const rawRate1 = (phi1 - state.prevPhi) / dt;
+    state.prevPhi = phi1;
+    state.phiRate = state.phiRate * 0.35 + rawRate1 * 0.65;
+
+    // Ток в первичной катушке схемы Л.5
+    const b1Dir = state.reversePrimary ? -1 : 1;
+    const targetI1 = (state.powerConnected && state.keyClosed) ? (state.supplyU / (state.rheostatR + 4)) * b1Dir : 0;
+    state.iPrimary += (targetI1 - state.iPrimary) * (1 - Math.exp(-dt / 0.13));
+    const targetCoreF = state.coreIn ? 1 : 0.2;
+    state.coreFactor += (targetCoreF - state.coreFactor) * (1 - Math.exp(-dt / 0.22));
+    const phi2 = state.iPrimary * state.coreFactor;
+    const rawRate2 = (phi2 - state.prevPhi2) / dt;
+    state.prevPhi2 = phi2;
+
+    let targetGalv = 0;
+    const mode = STEPS[state.stepIndex].mode;
+    if (mode === 'prep') {
+      targetGalv = state.prepI * 80; // 1 А -> 80 мкА на шкале
+    } else if (mode === 'induction') {
+      targetGalv = -32 * state.phiRate;
+    } else if (mode === 'mutual') {
+      targetGalv = state.coil2Mounted ? -10.5 * state.secondaryTurns * rawRate2 : 0;
+    }
+    targetGalv = Math.max(-29, Math.min(29, targetGalv));
+    state.modelCurrent += (targetGalv - state.modelCurrent) * (1 - Math.exp(-dt / 0.045));
+
+    // Инерция стрелки гальванометра (колебательное звено с затуханием)
+    const effTarget = state.manualMode ? Number(state.manualCurrent) : targetGalv;
+    const omega = 16.5, zeta = 0.56;
+    const sub = 4, h = dt / sub;
+    for (let i = 0; i < sub; i++) {
+      const acc = omega * omega * (effTarget - state.galvI) - 2 * zeta * omega * state.galvVel;
+      state.galvVel += acc * h;
+      state.galvI += state.galvVel * h;
+    }
+    state.galvI = Math.max(-32, Math.min(32, state.galvI));
+
+    if (Math.abs(state.modelCurrent) > Math.abs(state.actionPeak) && !state.manualMode) {
+      state.actionPeak = state.modelCurrent;
+      state.peakSnapshot = makeSnapshot({
+        action: state.currentAction + ' (максимум импульса)', current: state.modelCurrent, usePeak: false
+      });
+    }
+
+    // Автозапись окончания импульса / установления тока
+    if (state.motion && state.motion.logAfter && state.motion.kind !== 'mount') {
+      const m = state.motion;
+      state.pendingLog = {
+        isStatic: false, label: m.label, due: state.simTime + m.duration + 1.35,
+        stepIndex: m.stepIndex, note: m.note, allowZero: true, snapshot: null
+      };
+      m.logAfter = false; // создаём один раз
+    }
+    if (state.pendingLog) {
+      const p = state.pendingLog;
+      if (p.dynamicStatic) {
+        p.staticCurrent = getTargetCurrent();
+        if (state.simTime >= p.due) {
+          state.pendingLog = null;
+          const snap = makeSnapshot({ action: p.label, current: p.staticCurrent, usePeak: false, note: p.note });
+          snap.stepIndex = p.stepIndex;
+          if (state.onAutoLog) state.onAutoLog(snap);
+        }
+      } else if (state.simTime >= p.due) {
+        flushPendingLog();
+      }
+    }
+  }
+
+  function vWord(i) {
+    if (i > 0.8) return 'вправо (+)';
+    if (i < -0.8) return 'влево (−)';
+    return 'не отклоняется';
+  }
+
+  function getPhysicalPoles() {
+    const mode = STEPS[state.stepIndex].mode;
+    if (mode === 'prep') {
+      if (Math.abs(state.prepI) < 0.015) return { left: '—', right: '—' };
+      return state.prepI > 0 ? { left: 'S', right: 'N' } : { left: 'N', right: 'S' };
+    }
+    if (mode === 'induction') {
+      const sourceI = state.manualMode ? state.manualCurrent : state.galvI;
+      if (Math.abs(sourceI) < 1.2) return { left: '—', right: '—' };
+      return sourceI > 0 ? { left: 'S', right: 'N' } : { left: 'N', right: 'S' };
+    }
+    // Л.5: левые/правые полюса первичной и вторичной катушек отдаём отдельно, а основные — вторичной
+    const sourceI = state.manualMode ? state.manualCurrent : state.galvI;
+    if (!state.coil2Mounted || Math.abs(sourceI) < 1.2) return { left: '—', right: '—' };
+    return sourceI > 0 ? { left: 'S', right: 'N' } : { left: 'N', right: 'S' };
+  }
+
+  function getPrimaryPoles() {
+    if (Math.abs(state.iPrimary) < 0.015) return { left: '—', right: '—' };
+    return state.iPrimary > 0 ? { left: 'S', right: 'N' } : { left: 'N', right: 'S' };
+  }
+
+  function getTargetCurrent() {
+    const mode = STEPS[state.stepIndex].mode;
+    if (mode === 'prep') return state.prepI * 80;
+    if (mode === 'induction') return -32 * state.phiRate;
+    return state.coil2Mounted ? state.modelCurrent : 0;
+  }
+
+  function getDisplayCurrent() {
+    return state.manualMode ? Number(state.manualCurrent) : state.galvI;
+  }
+
+  function describeCompass() {
+    const p = getPhysicalPoles();
+    if (p.left === '—') return 'тока нет, катушка не намагничена — стрелка ориентируется по полю Земли (показано условно)';
+    const side = state.compassSide;
+    const near = side === 'right' ? p.right : p.left;
+    // Внешнее поле вдоль оси имеет направление магнитного момента m (S -> N): если справа N, m вправо
+    const bRight = p.right === 'N' ? 1 : -1;
+    const nDir = bRight > 0 ? 'вправо →' : 'влево ←';
+    const sDir = bRight > 0 ? 'влево ←' : 'вправо →';
+    return `северный (красный) конец смотрит ${nDir}, южный — ${sDir}; ближний конец катушки ${near} притягивает S-конец стрелки`;
+  }
+
+  function getLenzInfo() {
+    const mode = STEPS[state.stepIndex].mode;
+    const manual = state.manualMode;
+    if (mode === 'prep') {
+      const i = state.prepI;
+      const poles = getPhysicalPoles();
+      const hasI = Math.abs(i) > 0.02;
+      return {
+        mode: 'prep', manual, active: hasI,
+        b0Sign: hasI ? (i > 0 ? 1 : -1) : 0,
+        b0Text: hasI ? `Постоянный ток I = ${Math.abs(i).toFixed(2)} А создаёт поле катушки` : 'Ключ разомкнут (или ток ещё не установился): поля катушки с током нет',
+        changeText: hasI
+          ? `Железный сердечник внутри усиливает поле. Поле катушки направлено ${i > 0 ? 'вправо →' : 'влево ←'}. Это не индукционный опыт, а калибровка.`
+          : 'Магнитного поля от тока нет, магнитный поток не создаётся током.',
+        bIndSign: hasI ? (i > 0 ? 1 : -1) : 0,
+        poles,
+        polesText: hasI ? `Левый конец — ${poles.left}, правый — ${poles.right}. Полюса подтверждаются магнитной стрелкой.` : 'Без тока полюсов N и S у катушки нет (сердечник не намагничен током).',
+        galvText: hasI ? `Стрелка Г отклонена ${vWord(getTargetCurrent())} и держится на этом отклонении, пока течёт постоянный ток.` : 'Стрелка Г стоит на нуле (или возвращается к нулю после размыкания).',
+        summary: hasI
+          ? `Запомните калибровку: ток такого направления даёт отклонение <b>${vWord(getTargetCurrent())}</b> и полюса <b>левый ${poles.left} / правый ${poles.right}</b>. В п. 2 порядок клемм сохраняется, поэтому по стороне отклонения Г вы будете узнавать полюса катушки при индукции.`
+          : 'Замкните ключ кнопкой в панели управления. При калибровке стрелка гальванометра показывает постоянный ток источника, а магнитная стрелка показывает северный и южный полюса катушки.'
+      };
+    }
+
+    if (mode === 'induction') {
+      const mDir = state.leadingPole === 'N' ? 1 : -1;
+      const phi = computePhi1();
+      const rate = state.manualMode ? 0 : state.phiRate;
+      const iEff = manual ? 0 : state.galvI;
+      const moving = Math.abs(state.coreVelocity) > 0.012 || state.motion?.kind === 'insert' || state.motion?.kind === 'remove';
+      const indActive = Math.abs(iEff) > 1.0 || Math.abs(state.modelCurrent) > 1.5;
+      // Индуктивное поле внутри катушки определяется знаком реального тока через Г (не ручного режима)
+      const bIndSign = Math.abs(state.galvI) > 1.0 ? (state.galvI > 0 ? 1 : -1) : (Math.abs(state.modelCurrent) > 2 ? (state.modelCurrent > 0 ? 1 : -1) : 0);
+      const poles = manual ? { left: state.manualLeftPole, right: state.manualRightPole } : getPhysicalPoles();
+      const b0Sign = state.magnetized ? mDir : 0;
+      const fluxIncreasing = rate * mDir > 0.008; // меняется модуль потока (нарастание |Φ|)
+      const fluxDecreasing = rate * mDir < -0.008;
+      const vText = state.coreVelocity > 0.012 ? 'сердечник движется вправо → (в катушку)' :
+                    state.coreVelocity < -0.012 ? 'сердечник движется влево ← (из катушки)' : 'сердечник неподвижен';
+
+      const b0Text = state.magnetized
+        ? `Вводимый правый полюс сердечника — ${state.leadingPole}. Внешнее поле B₀ вдоль оси направлено ${mDir > 0 ? 'вправо →' : 'влево ←'}.`
+        : 'Сердечник не намагничен — собственного магнитного поля нет.';
+
+      let changeText, bIndSignOut = bIndSign, summary;
+      if (!indActive) {
+        changeText = Math.abs(phi) < 0.02
+          ? 'Магнитный поток через катушку почти нулевой и не изменяется: ΔΦ/Δt = 0.'
+          : `Сердечник остановлен (${vText}), положение не меняется — магнитный поток постоянен: ΔΦ/Δt = 0.`;
+        bIndSignOut = 0;
+        const galvNote = Math.abs(state.galvI) > 0.7
+          ? ` Стрелка пока докачивается по инерции (${vWord(state.galvI)}), но ток уже стремится к нулю.`
+          : '';
+        summary = manual
+          ? 'Сейчас включён ручной ввод: на шкале показаны ваши числа. Автоматический разбор ниже/выше описывает физическую установку.'
+          : `Индукционного тока сейчас нет, стрелка Г на нуле.${galvNote} Подвигайте сердечник (кнопкой, ползунком или мышью), чтобы поток стал меняться.`;
+        return {
+          mode, manual, active: false, b0Sign, b0Text, changeText,
+          bIndSign: 0, poles: manual ? poles : { left: '—', right: '—' },
+          polesText: manual ? `Ваши полюса: левый ${poles.left}, правый ${poles.right}.` : 'Индукционного тока нет — катушка дополнительно не намагничивается, полюсов от индукционного тока нет.',
+          galvText: manual ? `Ручной режим: задано ${Number(state.manualCurrent).toFixed(1)} мкА (${vWord(state.manualCurrent)}).` : 'Стрелка Г стоит на нуле (показание ≈ 0 мкА).',
+          summary
+        };
+      }
+
+      if (fluxIncreasing) {
+        changeText = `Модуль магнитного потока через катушку <b>увеличивается</b> (${vText}, в катушку входит полюс ${state.leadingPole}).`;
+        summary = `Поток вдоль B₀ растёт → индукционное поле <b>B_инд против B₀</b> (${bIndSignOut < 0 ? 'влево ←' : 'вправо →'}). Ближний левый конец катушки становится <b>${poles.left === '—' ? (bIndSignOut < 0 ? 'N' : 'S') : poles.left}</b> — одноимённым с приближающимся полюсом ${state.leadingPole}, катушка <b>отталкивает</b> сердечник. По калибровке Л.3 такой ток даёт отклонение стрелки <b>${vWord(iEff || state.modelCurrent)}</b>. Правило Ленца выполняется!`;
+      } else if (fluxDecreasing) {
+        changeText = `Модуль магнитного потока через катушку <b>уменьшается</b> (${vText}, сердечник покидает катушку).`;
+        summary = `Поток вдоль B₀ убывает → индукционное поле <b>B_инд по направлению B₀</b> (${bIndSignOut < 0 ? 'влево ←' : 'вправо →'}), стремясь поддержать убывающий поток. Левый конец катушки становится <b>${poles.left === '—' ? (bIndSignOut < 0 ? 'N' : 'S') : poles.left}</b> (разноимённым по отношению к удаляющемуся ближним концом сердечника), катушка <b>притягивает</b> сердечник. Стрелка Г отклоняется <b>${vWord(iEff || state.modelCurrent)}</b> — противоположно случаю вдвигания. Правило Ленца выполняется!`;
+      } else {
+        changeText = 'Магнитный поток в текущий момент почти не изменяется.';
+        summary = 'По калибровке: отклонение вправо соответствует полю индукционного тока вправо (правый конец катушки N), влево — полю влево (левый конец N).';
+      }
+
+      return {
+        mode, manual, active: true, b0Sign, b0Text, changeText,
+        bIndSign: bIndSignOut, poles,
+        polesText: poles.left !== '—'
+          ? `Левый конец — <b class="pole-${poles.left}">${poles.left}</b>, правый конец — <b>${poles.right}</b> (по правилу правого винта для индукционного тока).`
+          : `По знаку тока B_инд направлено ${bIndSignOut < 0 ? 'влево → левый конец N, правый S' : 'вправо → левый конец S, правый N'}.`,
+        galvText: manual
+          ? `На стрелке — ваше значение ${Number(state.manualCurrent).toFixed(1)} мкА; физический ток от движения сейчас ${vWord(iEff)}.`
+          : `Стрелка Г отклоняется <b>${vWord(iEff)}</b> (текущее показание ${iEff.toFixed(1)} мкА; максимум действия ${state.actionPeak.toFixed(1)} мкА).`,
+        summary
+      };
+    }
+
+    // Режим Л.5 — две катушки
+    const prim = getPrimaryPoles();
+    const i1 = state.iPrimary;
+    const phi2 = state.iPrimary * state.coreFactor;
+    const rate2 = state.modelCurrent; // знак modelCurrent = -dPhi2/dt
+    const secondaryIndActive = state.coil2Mounted && (Math.abs(state.galvI) > 1.0 || Math.abs(state.modelCurrent) > 1.5);
+    const bIndSign = Math.abs(state.galvI) > 1.0 ? (state.galvI > 0 ? 1 : -1) : (state.modelCurrent >= 0 ? 1 : -1);
+    const b1Sign = Math.abs(i1) > 0.01 ? (i1 > 0 ? 1 : -1) : 0;
+    const poles = manual ? { left: state.manualLeftPole, right: state.manualRightPole } : getPhysicalPoles();
+    const primText = b1Sign
+      ? `Ток I₁ = ${Math.abs(i1).toFixed(2)} А в катушке 1 создаёт поле B₁ ${b1Sign > 0 ? 'вправо →' : 'влево ←'} (левый конец ${prim.left}, правый ${prim.right}).`
+      : 'Тока в катушке 1 нет (ключ разомкнут или цепь не подключена), поле B₁ = 0.';
+
+    if (!secondaryIndActive) {
+      const steady = state.keyClosed && Math.abs(i1) > 0.05;
+      return {
+        mode, manual, active: false, b0Sign: b1Sign, b0Text: primText,
+        changeText: steady
+          ? `Ток I₁ установился и постоянен (${Math.abs(i1).toFixed(2)} А). Магнитный поток через катушку 2 не меняется: ΔΦ₂/Δt = 0.`
+          : 'Ток в катушке 1 равен нулю и не меняется — поток через катушку 2 постоянен (равен нулю).',
+        bIndSign: 0,
+        poles,
+        polesText: state.coil2Mounted
+          ? (manual ? `Ваши полюса катушки 2: ${poles.left} / ${poles.right}.` : 'Индукционного тока во вторичной катушке нет — она сама по себе полюсов от индукции не создаёт (хотя находится во внешнем поле катушки 1).')
+          : 'Гальванометр ещё не подключён ко второй катушке.',
+        galvText: !state.coil2Mounted ? 'Г пока не замкнут на катушку 2 (выполните п. 4).' : manual
+          ? `Ручной ввод: ${Number(state.manualCurrent).toFixed(1)} мкА (${vWord(state.manualCurrent)}).`
+          : 'Стрелка Г стоит на нуле. Ток возникнет только в момент изменения тока I₁.',
+        summary: steady
+          ? '<b>Важный вывод:</b> в катушке 1 есть сильный постоянный ток, общий сердечник намагничен, но стрелка Г на <b>нуле</b>! Индукция во вторичной цепи существует только при <b>изменении</b> магнитного потока: в момент замыкания/размыкания ключа, движения реостата или сердечника.'
+          : (manual ? 'Включён ручной режим показаний.' : 'Нажмите «Замкнуть ключ» (если он разомкнут) или «Разомкнуть ключ» (если замкнут), чтобы увидеть индукционный импульс.')
+      };
+    }
+
+    // Рост/убыль магнитного потока в направлении поля катушки 1
+    // modelCurrent = -K dPhi2/dt; b1Sign — направление Φ₂. Рост вдоль B₁: dPhi2/dt * b1Sign > 0 => modelCurrent * b1Sign < 0
+    const fluxAlongB1Increasing = rate2 * b1Sign < -0.5 || (b1Sign !== 0 && bIndSign !== b1Sign && Math.abs(state.galvI) > 1.0);
+    const increasing = b1Sign !== 0 ? (bIndSign !== b1Sign) : (bIndSign < 0);
+    const closeLike = state.keyClosed && increasing;
+
+    return {
+      mode, manual, active: true,
+      b0Sign: b1Sign || (increasing ? (bIndSign * -1) : bIndSign),
+      b0Text: primText,
+      changeText: increasing
+        ? `Магнитный поток через катушку 2 <b>увеличивается</b> по направлению поля катушки 1 (${closeLike ? 'ключ только что замкнули / увеличивают ток' : 'поток нарастает'}).`
+        : `Магнитный поток через катушку 2 <b>уменьшается</b> (${!state.keyClosed ? 'ключ только что разомкнули — ток I₁ падает' : 'ток I₁ уменьшается'}).`,
+      bIndSign,
+      poles,
+      polesText: manual
+        ? `Ваши полюса: левый ${poles.left}, правый ${poles.right}.`
+        : `Катушка 2 своим индукционным током создаёт поле ${bIndSign > 0 ? 'вправо →' : 'влево ←'}: левый конец — <b>${bIndSign < 0 ? 'N' : 'S'}</b>, правый конец — <b>${bIndSign > 0 ? 'N' : 'S'}</b>.`,
+      galvText: manual
+        ? `На приборе ваше показание ${Number(state.manualCurrent).toFixed(1)} мкА; реальный импульс сейчас ${vWord(state.galvI)}.`
+        : `Стрелка Г отклоняется <b>${vWord(state.galvI)}</b> (${state.galvI.toFixed(1)} мкА, максимум импульса ${state.actionPeak.toFixed(1)} мкА).`,
+      summary: increasing
+        ? `При замыкании ключа поток в катушке 2, направленный вдоль <b>B₁ (${b1Sign >= 0 ? '→' : '←'})</b>, растёт → индукционное поле катушки 2 направлено <b>против B₁</b> (${bIndSign < 0 ? '←' : '→'}). Стрелка Г идёт ${vWord(bIndSign * 20)}. При размыкании ключа картина будет строго обратной. Правило Ленца выполняется!`
+        : `При размыкании ключа (или уменьшении тока) поток в катушке 2, направленный вдоль <b>B₁</b>, убывает → индукционное поле катушки 2 направлено <b>по B₁</b>, поддерживая убывающий поток (${bIndSign < 0 ? '←' : '→'}). Стрелка Г идёт <b>${vWord(bIndSign * 20)}</b> — противоположно замыканию. Правило Ленца выполняется!`
+    };
+  }
+
+  function makeSnapshot({ action, current, usePeak, note }) {
+    const dir = vWord(current);
+    let left, right, polesText;
+    const mode = STEPS[state.stepIndex].mode;
+    if (state.manualMode) {
+      left = state.manualLeftPole; right = state.manualRightPole;
+    } else if (Math.abs(current) < 0.8) {
+      left = '—'; right = '—';
+    } else {
+      left = current > 0 ? 'S' : 'N';
+      right = current > 0 ? 'N' : 'S';
+    }
+    let autoNote = note;
+    if (!autoNote) {
+      if (Math.abs(current) < 0.8) {
+        autoNote = mode === 'prep'
+          ? 'Тока в цепи нет, стрелка на нуле, полюсов у катушки нет.'
+          : 'Магнитный поток через катушку не изменяется (ΔΦ/Δt = 0), поэтому индукционного тока нет и стрелка Г на нуле.';
+      } else {
+        autoNote = mode === 'prep'
+          ? `Стрелка Г отклонена ${dir}; правый конец катушки ${right}, левый ${left} (проверено магнитной стрелкой).`
+          : `Стрелка Г отклоняется ${dir} (I ≈ ${Number(current).toFixed(1)} мкА). Левый конец катушки ${left}, правый ${right}. Направление B_инд противодействует изменению магнитного потока — правило Ленца выполняется.`;
+      }
+    }
+    return {
+      stepIndex: state.stepIndex,
+      stepId: STEPS[state.stepIndex].short,
+      action,
+      direction: dir,
+      current: Number(Number(current).toFixed(2)),
+      leftPole: left,
+      rightPole: right,
+      note: autoNote,
+      source: state.manualMode ? 'user' : 'stand',
+      time: state.simTime.toFixed(1)
+    };
+  }
+
+  // Эталонные ответы для самопроверки
+  const QUIZ_CASES = {
+    N_in: { label: 'Полюс N сердечника вдвигается в катушку слева', needle: 'left', field: 'left', pole: 'N', scenario: 'L4_N_in',
+      explain: 'Поток от полюса N, направленный вправо, растёт → B_инд влево (←). Левый конец катушки — N (отталкивает приближающийся N). По калибровке поле влево соответствует отклонению Г влево (−).' },
+    N_out: { label: 'Полюс N сердечника выдвигается из катушки влево', needle: 'right', field: 'right', pole: 'S', scenario: 'L4_N_out',
+      explain: 'Поток от полюса N (вправо) убывает → B_инд поддерживает его, направлено вправо (→). Левый конец катушки — S (притягивает удаляющийся N). По калибровке это отклонение Г вправо (+).' },
+    S_in: { label: 'Полюс S сердечника вдвигается в катушку слева', needle: 'right', field: 'right', pole: 'S', scenario: 'L4_S_in',
+      explain: 'Поле сердечника внутри/перед катушкой направлено к южному полюсу, то есть влево (←), поток влево растёт → B_инд вправо (→). Левый конец катушки — S (отталкивает приближающийся S). Это отклонение Г вправо (+).' },
+    S_out: { label: 'Полюс S сердечника выдвигается из катушки влево', needle: 'left', field: 'left', pole: 'N', scenario: 'L4_S_out',
+      explain: 'Поток влево (к полюсу S) убывает → B_инд направлено влево (←), поддерживая поток. Левый конец катушки — N (притягивает удаляющийся S). По калибровке — отклонение Г влево (−).' },
+    K_close: { label: 'Схема Л.5: ключ замыкают (катушка 1 включается)', needle: 'left', field: 'left', pole: 'N', scenario: 'L5_close',
+      explain: 'Ток в катушке 1 растёт от 0 до I₁, поле B₁ направлено вправо (→). Поток через катушку 2 растёт → B_инд в катушке 2 направлено влево (←), левый конец катушки 2 — N. Стрелка Г отклоняется влево (−).' },
+    K_open: { label: 'Схема Л.5: ключ размыкают (катушка 1 выключается)', needle: 'right', field: 'right', pole: 'S', scenario: 'L5_open',
+      explain: 'Ток в катушке 1 падает до 0, поток B₁ (→) через катушку 2 убывает → B_инд направлено вправо (→), поддерживая поток. Левый конец катушки 2 — S. Стрелка Г отклоняется вправо (+).' },
+    K_hold: { label: 'Схема Л.5: ключ уже замкнут, ток I₁ постоянный', needle: 'none', field: 'none', pole: 'none', scenario: 'L5_steady',
+      explain: 'При постоянном токе I₁ магнитный поток через катушку 2 не меняется (ΔΦ/Δt = 0). По закону Фарадея ℰᵢ = −N·ΔΦ/Δt = 0 — индукционного тока нет, стрелка Г на нуле.' }
+  };
+
+  let toastFn = null;
+  function toastFromModel(msg) { if (toastFn) toastFn(msg); }
+
+  return {
+    STEPS, DEFAULT_CONCLUSION, QUIZ_CASES, state, actions,
+    setupStep, resetAll, step, runScenario,
+    getPhysicalPoles, getPrimaryPoles, getTargetCurrent, getDisplayCurrent,
+    describeCompass, getLenzInfo, makeSnapshot, vWord,
+    computePhi1,
+    setToastHandler(fn) { toastFn = fn; }
+  };
+})();
+
+
+/* Отрисовка интерактивного стенда (SVG) и чистых схем Л.3–Л.5 */
+window.LabScene = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  let smoothCoilY = 215;
+
+  const DEFS = `
+    <defs>
+      <linearGradient id="deskBg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6f9fc"/><stop offset="1" stop-color="#edf3f8"/>
+      </linearGradient>
+      <linearGradient id="ironGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e2e8f0"/><stop offset="0.35" stop-color="#94a3b8"/>
+        <stop offset="0.6" stop-color="#64748b"/><stop offset="1" stop-color="#cbd5e1"/>
+      </linearGradient>
+      <linearGradient id="copperGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fb923c"/><stop offset="0.5" stop-color="#c2410c"/><stop offset="1" stop-color="#f59e0b"/>
+      </linearGradient>
+      <linearGradient id="meterBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe4ee"/>
+      </linearGradient>
+      <pattern id="smallGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+        <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e2eaf3" stroke-width="1"/>
+      </pattern>
+      <filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%">
+        <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.13"/>
+      </filter>
+      <filter id="glowOrange" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+      </marker>
+      <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/>
+      </marker>
+      <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+      </marker>
+      <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+      </marker>
+      <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+      </marker>
+    </defs>`;
+
+  function wire(d, color = '#334155', width = 4, extra = '') {
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  }
+
+  function poleBadge(x, y, pole, r = 14, prefix = '') {
+    if (pole !== 'N' && pole !== 'S') return '';
+    const col = pole === 'N' ? '#dc2626' : '#2563eb';
+    return `<g pointer-events="none">
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2.5" filter="url(#softShadow)"/>
+      <text x="${x}" y="${y + 5.5}" text-anchor="middle" font-size="${r + 3}" font-weight="800" fill="#fff">${pole}</text>
+      ${prefix ? `<text x="${x}" y="${y - r - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${prefix}</text>` : ''}
+    </g>`;
+  }
+
+  function drawGalvanometer(cx, cy, r, current, subtitle = '', terminals = true) {
+    const angle = Math.max(-52, Math.min(52, (current / 30) * 48));
+    let ticks = '';
+    for (let v = -30; v <= 30; v += 2) {
+      const a = (v / 30) * 48 * Math.PI / 180;
+      const major = v % 10 === 0;
+      const r1 = r * (major ? 0.66 : 0.72), r2 = r * 0.79;
+      const x1 = cx + Math.sin(a) * r1, y1 = cy + r * 0.32 - Math.cos(a) * r1;
+      const x2 = cx + Math.sin(a) * r2, y2 = cy + r * 0.32 - Math.cos(a) * r2;
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${v === 0 ? '#111827' : (v < 0 ? '#64748b' : '#64748b')}" stroke-width="${major ? 2.4 : (v % 10 === 0 ? 2 : 1)}" ${v === 0 ? 'stroke-width="3"' : ''}/>`;
+      if (v % 15 === 0) {
+        const rt = r * 0.61;
+        const tx = cx + Math.sin(a) * rt, ty = cy + r * 0.32 - Math.cos(a) * rt + 4;
+        ticks += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${r * 0.115}" font-weight="700" fill="#334155">${v > 0 ? '+' + v : v}</text>`;
+      }
+    }
+    const disp = Math.abs(current) < 0.05 ? '0,0' : (current > 0 ? '+' : '') + current.toFixed(1).replace('.', ',');
+    return `<g class="galvanometer">
+      <rect x="${cx - r * 0.95}" y="${cy - r * 0.88}" width="${r * 1.9}" height="${r * 2.02}" rx="${r * 0.22}" fill="url(#meterBody)" stroke="#94a3b8" stroke-width="2.5" filter="url(#softShadow)"/>
+      <rect x="${cx - r * 0.82}" y="${cy - r * 0.76}" width="${r * 1.64}" height="${r * 1.38}" rx="${r * 0.15}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+      <path d="M ${cx - r * 0.65} ${cy - r * 0.15} A ${r * 0.68} ${r * 0.68} 0 0 1 ${cx + r * 0.65} ${cy - r * 0.15}" fill="none" stroke="#10b981" stroke-opacity=".25" stroke-width="8"/>
+      ${ticks}
+      <text x="${cx - r * 0.7}" y="${cy - r * 0.02}" font-size="${r * 0.15}" font-weight="800" fill="#1e293b">−</text>
+      <text x="${cx + r * 0.65}" y="${cy - r * 0.02}" font-size="${r * 0.15}" font-weight="800" fill="#dc2626">+</text>
+      <g transform="rotate(${angle.toFixed(2)} ${cx} ${cy + r * 0.32})">
+        <line x1="${cx}" y1="${cy + r * 0.38}" x2="${cx}" y2="${cy - r * 0.45}" stroke="#dc2626" stroke-width="${Math.max(2.5, r * 0.036)}" stroke-linecap="round"/>
+      </g>
+      <circle cx="${cx}" cy="${cy + r * 0.32}" r="${r * 0.08}" fill="#1e293b"/>
+      <text x="${cx}" y="${cy - r * 0.54}" text-anchor="middle" font-size="${r * 0.2}" font-weight="900" fill="#10233f">G</text>
+      <rect x="${cx - r * 0.43}" y="${cy + r * 0.52}" width="${r * 0.86}" height="${r * 0.27}" rx="5" fill="#ecfdf5" stroke="#a7f3d0"/>
+      <text x="${cx}" y="${cy + r * 0.71}" text-anchor="middle" font-size="${r * 0.16}" font-weight="800" font-family="Consolas, monospace" fill="#065f46">${disp} мкА</text>
+      ${subtitle ? `<text x="${cx}" y="${cy - r * 1.02}" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">${subtitle}</text>` : ''}
+      ${terminals ? `
+        <circle cx="${cx - r * 0.42}" cy="${cy + r * 1.14}" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+        <circle cx="${cx + r * 0.42}" cy="${cy + r * 1.14}" r="8" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <text x="${cx - r * 0.42}" y="${cy + r * 1.35}" text-anchor="middle" font-size="10" fill="#334155">− (чёрн.)</text>
+        <text x="${cx + r * 0.42}" y="${cy + r * 1.35}" text-anchor="middle" font-size="10" fill="#dc2626">+ (красн.)</text>
+      ` : ''}
+    </g>`;
+  }
+
+  function drawCompass(x, y, angleDeg, visibleLabel = true) {
+    // angleDeg = 0 означает, что северный (красный) конец смотрит вправо
+    return `<g class="clickable" data-action="cycleCompass" transform="translate(${x} ${y})">
+      <circle r="43" fill="#ffffff" stroke="#475569" stroke-width="4" filter="url(#softShadow)"/>
+      <circle r="36" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="31" y="4" font-size="10" font-weight="800" fill="#64748b">С</text>
+      <text x="-36" y="4" font-size="10" font-weight="800" fill="#64748b">Ю</text>
+      <g transform="rotate(${angleDeg.toFixed(1)})">
+        <polygon points="0,-6 30,0 0,6" fill="#dc2626"/>
+        <polygon points="0,-6 -30,0 0,6" fill="#3b82f6"/>
+      </g>
+      <circle r="5" fill="#0f172a"/>
+      ${visibleLabel ? `<rect x="-78" y="48" width="156" height="22" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="0" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Магнитная стрелка (клик — сменить сторону)</text>` : ''}
+    </g>`;
+  }
+
+  function drawCoilHorizontal(x0, x1, cy, ry, turns, color = '#d97706', corePresent = false, coreX = null, coreW = 0, label = 'Катушка 1') {
+    let back = '', front = '';
+    const step = (x1 - x0) / turns;
+    for (let i = 0; i < turns; i++) {
+      const x = x0 + (i + 0.5) * step;
+      // задняя половина витка
+      back += `<path d="M ${x - step * 0.42} ${cy} A ${Math.max(5, step * 0.45)} ${ry} 0 0 1 ${x + step * 0.42} ${cy}" fill="none" stroke="${color}" stroke-opacity=".55" stroke-width="5"/>`;
+      front += `<path d="M ${x - step * 0.42} ${cy} A ${Math.max(5, step * 0.45)} ${ry} 0 0 0 ${x + step * 0.42} ${cy}" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round"/>`;
+    }
+    let core = '';
+    if (corePresent) {
+      const cx0 = coreX !== null ? coreX : x0 - 28;
+      const w = coreW || (x1 - x0 + 56);
+      core = `<rect x="${cx0}" y="${cy - 16}" width="${w}" height="32" rx="5" fill="url(#ironGrad)" stroke="#475569" stroke-width="1.5"/>
+              <line x1="${cx0 + 6}" y1="${cy - 9}" x2="${cx0 + w - 6}" y2="${cy - 9}" stroke="#f8fafc" stroke-opacity=".7" stroke-width="2"/>`;
+    } else {
+      core = `<rect x="${x0 - 18}" y="${cy - 10}" width="${x1 - x0 + 36}" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5 4"/>`;
+    }
+    return `<g>
+      ${back}${core}${front}
+      <text x="${(x0 + x1) / 2}" y="${cy + ry + 22}" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">${label}</text>
+    </g>`;
+  }
+
+  function drawScene() {
+    const M = window.LabModel;
+    const s = M.state;
+    const mode = M.STEPS[s.stepIndex].mode;
+    let svg = `<rect width="1100" height="590" fill="url(#deskBg)"/><rect width="1100" height="590" fill="url(#smallGrid)"/>`;
+    // Лабораторный стол
+    svg += `<rect x="20" y="522" width="1060" height="52" rx="12" fill="#dbe6f1" stroke="#c5d4e4"/><line x1="30" y1="532" x2="1070" y2="532" stroke="#f8fafc" stroke-width="3"/>`;
+
+    if (mode === 'prep') svg += renderPrep(s);
+    else if (mode === 'induction') svg += renderInduction(s);
+    else svg += renderMutual(s);
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590">${DEFS}${svg}</svg>`;
+  }
+
+  function renderPrep(s) {
+    const M = window.LabModel;
+    const poles = M.getPhysicalPoles();
+    const i = s.prepI;
+    const flowColor = Math.abs(i) > 0.02 ? (i > 0 ? '#dc2626' : '#2563eb') : '#475569';
+    const dashAnim = Math.abs(i) > 0.02 ? `stroke-dasharray="10 8"` : '';
+    let h = `<text x="550" y="52" text-anchor="middle" font-size="18" font-weight="800" fill="#10233f">Подготовительный этап · Рис. Л.3 — катушка включена последовательно с источником и гальванометром</text>`;
+
+    // Соединительные провода последовательного контура
+    h += wire('M 138 360 V 128 H 155', '#dc2626', 4);
+    h += wire('M 285 128 H 392 Q 410 128 410 146 V 225 H 438', flowColor, 4, dashAnim);
+    h += wire('M 682 225 H 845 Q 870 225 870 250 V 330 H 878', flowColor, 4, dashAnim);
+    h += wire('M 958 330 V 468 H 352', flowColor, 4, dashAnim);
+    h += wire('M 248 468 H 108 V 430', '#334155', 4);
+
+    // Источник питания
+    h += `<g class="clickable" data-action="togglePrepReverse" filter="url(#softShadow)">
+      <rect x="62" y="358" width="112" height="78" rx="12" fill="#1e293b"/>
+      <rect x="74" y="370" width="88" height="34" rx="5" fill="#ecfdf5"/>
+      <text x="118" y="393" text-anchor="middle" font-size="17" font-weight="800" font-family="Consolas, monospace" fill="#065f46">${s.prepReverse ? '−' : ''}${s.prepVoltage.toFixed(1)} В</text>
+      <text x="118" y="424" text-anchor="middle" font-size="10.5" fill="#e2e8f0">Источник (клик: +/−)</text>
+      <circle cx="108" cy="358" r="7" fill="#111827" stroke="#fff" stroke-width="2"/>
+      <circle cx="138" cy="358" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+    </g>`;
+
+    // Реостат
+    const handleX = 162 + (s.prepR - 2) / 38 * 112;
+    h += `<g class="clickable" data-action="prepRheostatCycle" filter="url(#softShadow)">
+      <rect x="135" y="88" width="170" height="78" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+      <text x="220" y="107" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">Реостат R = ${s.prepR} Ом</text>
+      <rect x="158" y="120" width="122" height="16" rx="4" fill="#d97706" stroke="#92400e"/>
+      <line x1="162" y1="128" x2="276" y2="128" stroke="#fde68a" stroke-width="3" stroke-dasharray="4 3"/>
+      <path d="M ${handleX} 112 L ${handleX - 8} 100 L ${handleX + 8} 100 Z" fill="#1e293b"/>
+      <line x1="${handleX}" y1="112" x2="${handleX}" y2="142" stroke="#1e293b" stroke-width="4"/>
+      <text x="220" y="156" text-anchor="middle" font-size="10" fill="#64748b">нажмите: шаг 6 Ом</text>
+    </g>`;
+
+    // Ключ
+    const keyAngle = s.prepKey ? 0 : -28;
+    h += `<g class="clickable" data-action="togglePrepKey" filter="url(#softShadow)">
+      <rect x="226" y="438" width="148" height="64" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="250" cy="468" r="7" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+      <circle cx="350" cy="468" r="7" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+      <g transform="rotate(${keyAngle} 250 468)">
+        <rect x="250" y="463" width="100" height="10" rx="4" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+        <circle cx="300" cy="455" r="7" fill="#475569"/>
+      </g>
+      <text x="300" y="493" text-anchor="middle" font-size="12" font-weight="800" fill="${s.prepKey ? '#16a34a' : '#dc2626'}">Ключ: ${s.prepKey ? 'ЗАМКНУТ' : 'РАЗОМКНУТ'}</text>
+    </g>`;
+
+    // Катушка 1 с сердечником
+    h += `<rect x="402" y="164" width="318" height="178" rx="18" fill="#ffffff" fill-opacity=".62" stroke="#cbd5e1" stroke-dasharray="6 5"/>`;
+    h += drawCoilHorizontal(438, 682, 232, 39, 16, '#d97706', s.prepCore, 404, 312, 'Катушка 1' + (s.prepCore ? ' с железным сердечником' : ' (без сердечника)'));
+    h += `<circle cx="438" cy="208" r="6" fill="#dc2626"/><circle cx="682" cy="208" r="6" fill="#1e293b"/>`;
+    if (s.showLabels) {
+      h += poleBadge(410, 232, poles.left, 15, 'Левый') + poleBadge(710, 232, poles.right, 15, 'Правый');
+    }
+    // Направление B внутри катушки
+    if (Math.abs(i) > 0.02 && s.showFields) {
+      const dir = i > 0 ? 1 : -1;
+      h += `<line x1="${dir > 0 ? 455 : 665}" y1="232" x2="${dir > 0 ? 665 : 455}" y2="232" stroke="#2563eb" stroke-width="3.5" marker-end="url(#arrBlue)" opacity=".85"/>`;
+      h += `<rect x="475" y="134" width="170" height="23" rx="6" fill="#eff6ff" stroke="#bfdbfe"/><text x="560" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Поле катушки B ${dir > 0 ? '→' : '←'} (постоянный ток)</text>`;
+    }
+
+    // Гальванометр
+    h += drawGalvanometer(918, 255, 88, s.manualMode ? s.manualCurrent : s.galvI, 'Гальванометр в цепи источника');
+    h += `<rect x="820" y="402" width="202" height="42" rx="8" fill="${s.prepKey ? '#ecfdf5' : '#f8fafc'}" stroke="${s.prepKey ? '#86efac' : '#cbd5e1'}"/>
+          <text x="921" y="419" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">${s.prepKey ? 'Ток постоянный → стрелка держится на делении' : 'Ключ разомкнут → тока нет, стрелка на 0'}</text>
+          <text x="921" y="435" text-anchor="middle" font-size="11" fill="#475569">I ≈ ${(Math.abs(i)).toFixed(2)} А в цепи</text>`;
+
+    // Магнитная стрелка
+    if (s.compassVisible || poles.left !== '—') {
+      const sideRight = s.compassSide === 'right';
+      const cxComp = sideRight ? 778 : 340;
+      // Поле внешнее вдоль оси параллельно магнитному моменту m: если справа N, B справа направлено вправо
+      const bRight = poles.right === 'N' ? 1 : (poles.right === 'S' ? -1 : 0);
+      const angle = poles.left === '—' ? -55 : (bRight > 0 ? 0 : 180);
+      h += drawCompass(cxComp, 118, angle);
+    } else {
+      h += `<g class="clickable" data-action="cycleCompass">
+        <rect x="700" y="82" width="170" height="38" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-dasharray="5 3"/>
+        <text x="785" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Показать магнитную стрелку</text>
+      </g>`;
+    }
+
+    h += `<text x="52" y="552" font-size="12" fill="#475569">Совет: клик по ключу размыкает/замыкает его. Направление тока по проводам при калибровке запоминается для схемы Л.4.</text>`;
+    return h;
+  }
+
+  function renderInduction(s) {
+    const M = window.LabModel;
+    const targetY = s.magnetPole === 'N' ? 205 : 345;
+    smoothCoilY += (targetY - smoothCoilY) * 0.2;
+    if (Math.abs(targetY - smoothCoilY) < 0.3) smoothCoilY = targetY;
+    const cy = smoothCoilY;
+    const left = 245 + s.corePos * 290;
+    const right = left + 200;
+    const trailing = s.leadingPole === 'N' ? 'S' : 'N';
+    const poles = M.getPhysicalPoles();
+    const touchActive = s.magnetAttached && s.corePos < 0.03;
+
+    let h = `<text x="565" y="42" text-anchor="middle" font-size="18" font-weight="800" fill="#10233f">Рис. Л.4 — гальванометр замкнут прямо на катушку 1 (источник, реостат и ключ отключены)</text>`;
+
+    // Информационная плашка отключенного блока питания
+    h += `<g>
+      <rect x="36" y="452" width="338" height="66" rx="11" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4"/>
+      <text x="205" y="475" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">✓ Подг. п. 2 выполнен: цепь питания отключена</text>
+      <text x="205" y="493" text-anchor="middle" font-size="11.5" fill="#64748b">Реостат и ключ не подключены · порядок клемм Г сохранён</text>
+      <text x="205" y="509" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Ток возможен только от изменения магнитного потока</text>
+    </g>`;
+
+    // Провода от катушки к Г (перетаскиваем концы визуально за катушкой по Y)
+    const topTermY = cy + 40;
+    const gCx = 918, gCy = 322;
+    const gTermYL = gCy + 100, gTermYR = gCy + 100;
+    const gLeftX = gCx - 37, gRightX = gCx + 37;
+    h += wire(`M 492 ${topTermY} C 492 455, 790 ${gTermYL + 18}, ${gLeftX} ${gTermYL}`, '#1e293b', 4);
+    h += wire(`M 708 ${topTermY} C 708 428, 820 ${gTermYR + 18}, ${gRightX} ${gTermYR}`, '#dc2626', 4);
+    // Стрелки тока в проводах при индукции
+    if (Math.abs(s.galvI) > 2) {
+      const col = s.galvI > 0 ? '#dc2626' : '#ea580c';
+      h += `<circle cx="810" cy="${topTermY + 82}" r="5" fill="${col}" filter="url(#glowOrange)"/>`;
+    }
+
+    // U-образный магнит: форма «C», открытая вправо, полюса сверху (205) и снизу (345)
+    h += `<g filter="url(#softShadow)">
+      <path d="M 210 205 L 125 205 A 70 70 0 0 0 125 345 L 210 345" fill="none" stroke="#334155" stroke-width="48" stroke-linecap="butt"/>
+      <path d="M 195 205 L 125 205 A 70 70 0 0 0 125 345 L 195 345" fill="none" stroke="#94a3b8" stroke-width="34" stroke-linecap="butt"/>
+      <!-- Красный и синий окрас половин магнита -->
+      <path d="M 128 277 A 68 68 0 0 1 128 205 L 238 205" fill="none" stroke="#ef4444" stroke-width="36" stroke-linecap="butt"/>
+      <path d="M 128 277 A 68 68 0 0 0 128 345 L 238 345" fill="none" stroke="#3b82f6" stroke-width="36" stroke-linecap="butt"/>
+      <rect x="218" y="187" width="24" height="36" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+      <rect x="218" y="327" width="24" height="36" fill="#2563eb" stroke="#1e40af" stroke-width="1.5"/>
+      <text x="207" y="211" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff">N</text>
+      <text x="207" y="351" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff">S</text>
+      <text x="123" y="278" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">U-магнит</text>
+    </g>`;
+    // Кнопки выбора полюса прямо на схеме
+    h += `<g class="clickable" data-action="touchN"><rect x="52" y="158" width="138" height="24" rx="6" fill="${s.magnetPole === 'N' ? '#fee2e2' : '#fff'}" stroke="#fca5a5"/><text x="121" y="175" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">Приставить к N (верх)</text></g>`;
+    h += `<g class="clickable" data-action="touchS"><rect x="52" y="372" width="138" height="24" rx="6" fill="${s.magnetPole === 'S' ? '#dbeafe' : '#fff'}" stroke="#93c5fd"/><text x="121" y="389" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">Приставить к S (низ)</text></g>`;
+
+    // Вспышка касания магнита
+    if (touchActive) {
+      h += `<circle cx="244" cy="${cy}" r="22" fill="none" stroke="#f59e0b" stroke-width="4" opacity=".75"><animate attributeName="r" values="15;28;15" dur="1.8s" repeatCount="indefinite"/></circle>`;
+      h += `<rect x="245" y="${cy - 66}" width="196" height="24" rx="6" fill="#fffbeb" stroke="#fcd34d"/><text x="343" y="${cy - 50}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Касание полюса ${s.magnetPole}: сердечник намагничен</text>`;
+    }
+
+    // Внешнее магнитное поле сердечника (линии вокруг него)
+    if (s.showFields && s.magnetized) {
+      const mSign = s.leadingPole === 'N' ? 1 : -1; // m от S к N
+      const opacity = 0.28 + 0.2 * Math.min(1, Math.abs(s.corePos) + 0.3);
+      for (let k = 1; k <= 3; k++) {
+        const spread = 32 + k * 20;
+        // Линии идут от N к S снаружи
+        const xN = mSign > 0 ? right : left;
+        const xS = mSign > 0 ? left : right;
+        const dTop = `M ${xN} ${cy - 12} C ${xN + mSign * (45 + k * 12)} ${cy - spread}, ${xS - mSign * (45 + k * 12)} ${cy - spread}, ${xS} ${cy - 12}`;
+        const dBot = `M ${xN} ${cy + 12} C ${xN + mSign * (45 + k * 12)} ${cy + spread}, ${xS - mSign * (45 + k * 12)} ${cy + spread}, ${xS} ${cy + 12}`;
+        h += `<path d="${dTop}" fill="none" stroke="#3b82f6" stroke-width="1.6" opacity="${opacity}" marker-mid="url(#arrBlue)"/>`;
+        h += `<path d="${dBot}" fill="none" stroke="#3b82f6" stroke-width="1.6" opacity="${opacity}"/>`;
+        // Стрелка на верхней линии: в середине направление зависит от mSign
+        const midX = (xN + xS) / 2, midY = cy - spread * 0.76;
+        h += `<path d="M ${midX - mSign * 6} ${midY} L ${midX + mSign * 6} ${midY}" stroke="#2563eb" stroke-width="2" marker-end="url(#arrBlue)" opacity=".55"/>`;
+      }
+    }
+
+    // Сердечник (перетаскиваемый)
+    h += `<g class="draggable" data-drag="core" id="dragCoreGroup">
+      <rect x="${left}" y="${cy - 18}" width="200" height="36" rx="7" fill="url(#ironGrad)" stroke="#334155" stroke-width="2" filter="url(#softShadow)"/>
+      <rect x="${left}" y="${cy - 18}" width="38" height="36" rx="6" fill="${trailing === 'N' ? '#ef4444' : '#3b82f6'}" opacity="${s.magnetized ? '.88' : '.2'}"/>`;
+    // красный/синий правый торец
+    h += `<path d="M ${right - 38} ${cy - 18} H ${right - 7} Q ${right} ${cy - 18} ${right} ${cy - 11} V ${cy + 11} Q ${right} ${cy + 18} ${right - 7} ${cy + 18} H ${right - 38} Z" fill="${s.leadingPole === 'N' ? '#ef4444' : '#3b82f6'}" opacity="${s.magnetized ? '.88' : '.2'}"/>`;
+    h += `<line x1="${left + 45}" y1="${cy - 10}" x2="${right - 45}" y2="${cy - 10}" stroke="#f8fafc" stroke-opacity=".75" stroke-width="2"/>`;
+    h += `<text x="${left + 19}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">${s.magnetized ? trailing : '—'}</text>`;
+    h += `<text x="${right - 19}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">${s.magnetized ? s.leadingPole : '—'}</text>`;
+    h += `</g>`;
+
+    // Катушка 1 поверх задних частей / обводка спереди (чтобы сердечник был «внутри»)
+    h += drawCoilForegroundOnly(475, 735, cy, 42, 17, '#d97706');
+    h += `<rect x="475" y="${cy - 48}" width="260" height="96" rx="22" fill="none" stroke="#c2410c" stroke-opacity=".28" stroke-width="2"/>`;
+    h += `<text x="605" y="${cy + 68}" text-anchor="middle" font-size="13" font-weight="800" fill="#7c2d12">Катушка 1</text>`;
+
+    // Клеммы катушки с сохранённым порядком соединения
+    h += `<circle cx="492" cy="${cy + 40}" r="6" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="708" cy="${cy + 40}" r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>`;
+    if (s.showLabels) {
+      h += `<text x="482" y="${cy + 59}" text-anchor="end" font-size="10.5" fill="#1e293b">к «−» Г</text>`;
+      h += `<text x="718" y="${cy + 59}" font-size="10.5" fill="#dc2626">к «+» Г</text>`;
+    }
+
+    // Полюса индукционной катушки
+    if (s.showLabels && poles.left !== '—') {
+      h += poleBadge(452, cy, poles.left, 16, 'Левый') + poleBadge(758, cy, poles.right, 16, 'Правый');
+    }
+
+    // Стрелки B0, Bинд и скорости
+    if (s.showFields && s.magnetized) {
+      const mDir = s.leadingPole === 'N' ? 1 : -1;
+      h += `<line x1="${mDir > 0 ? 495 : 715}" y1="${cy - 27}" x2="${mDir > 0 ? 715 : 495}" y2="${cy - 27}" stroke="#2563eb" stroke-width="3" marker-end="url(#arrBlue)"/>`;
+      h += `<text x="605" y="${cy - 34}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">B₀ (поле сердечника)</text>`;
+    }
+    if (s.showFields && Math.abs(s.galvI) > 1.4) {
+      const indDir = s.galvI > 0 ? 1 : -1;
+      const yArrow = cy + 27;
+      h += `<line x1="${indDir > 0 ? 492 : 718}" y1="${yArrow}" x2="${indDir > 0 ? 718 : 492}" y2="${yArrow}" stroke="#ea580c" stroke-width="4.5" marker-end="url(#arrOrange)" filter="url(#glowOrange)"/>`;
+      h += `<rect x="526" y="${cy + 77}" width="158" height="22" rx="6" fill="#fff7ed" stroke="#fdba74"/><text x="605" y="${cy + 92}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#c2410c">B инд ${indDir > 0 ? '→ (вправо)' : '← (влево)'}</text>`;
+    }
+    if (Math.abs(s.coreVelocity) > 0.02 || s.motion?.kind === 'insert' || s.motion?.kind === 'remove') {
+      const vDir = (s.motion?.kind === 'insert' || (s.coreVelocity > 0.02 && s.motion?.kind !== 'remove')) ? 1 : -1;
+      h += `<line x1="${(left + right) / 2 - vDir * 35}" y1="${cy - 78}" x2="${(left + right) / 2 + vDir * 45}" y2="${cy - 78}" stroke="#16a34a" stroke-width="5" marker-end="url(#arrGreen)"/>`;
+      h += `<text x="${(left + right) / 2}" y="${cy - 87}" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">v ${vDir > 0 ? '→' : '←'}</text>`;
+    }
+
+    // Гальванометр справа
+    h += drawGalvanometer(gCx, gCy, 86, s.manualMode ? s.manualCurrent : s.galvI, 'Гальванометр (на катушке 1)');
+    if (s.showLabels) {
+      h += `<rect x="806" y="452" width="224" height="46" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="918" y="470" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Влево (−): левый конец N · вправо (+): правый N</text>
+      <text x="918" y="488" text-anchor="middle" font-size="10.5" fill="#64748b">(соответствие записано при калибровке в схеме Л.3)</text>`;
+    }
+
+    h += `<rect x="392" y="474" width="382" height="40" rx="9" fill="#eff6ff" stroke="#bfdbfe"/>
+          <text x="583" y="491" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">Перетащите сердечник мышью или ползунком — скорость влияет на силу тока</text>
+          <text x="583" y="507" text-anchor="middle" font-size="11" fill="#475569">Положение: ${Math.round(s.corePos * 100)}% · ${touchActive ? 'сердечник у магнита (вне катушки)' : (s.corePos > 0.8 ? 'внутри катушки' : 'частично в катушке')}</text>`;
+    return h;
+  }
+
+  // Передние дуги витков поверх стержня, чтобы создавался объём «сердечник внутри катушки»
+  function drawCoilForegroundOnly(x0, x1, cy, ry, turns, color) {
+    let back = '', front = '';
+    const step = (x1 - x0) / turns;
+    for (let i = 0; i < turns; i++) {
+      const x = x0 + (i + 0.5) * step;
+      back += `<path d="M ${x - step * 0.4} ${cy - 1} A ${Math.max(5, step * 0.45)} ${ry} 0 0 1 ${x + step * 0.4} ${cy - 1}" fill="none" stroke="${color}" stroke-opacity=".28" stroke-width="4"/>`;
+      front += `<path d="M ${x - step * 0.4} ${cy} A ${Math.max(5, step * 0.45)} ${ry} 0 0 0 ${x + step * 0.4} ${cy}" fill="none" stroke="${color}" stroke-width="6.2" stroke-linecap="round"/>`;
+    }
+    return `<g>${back}${front}</g>`;
+  }
+
+  function renderMutual(s) {
+    const M = window.LabModel;
+    const prim = M.getPrimaryPoles();
+    const sec = M.getPhysicalPoles();
+    const gCx = 926, gCy = 282;
+    const coilY = 238;
+
+    let h = `<text x="560" y="40" text-anchor="middle" font-size="18" font-weight="800" fill="#10233f">Рис. Л.5 — две соосные катушки с общим сердечником: Г во вторичной цепи, источник в первичной</text>`;
+
+    // Первичная цепь (слева и снизу): провода
+    const primCol = Math.abs(s.iPrimary) > 0.02 ? '#dc2626' : '#64748b';
+    h += wire('M 118 408 V 350 H 382 Q 400 350 400 332 V 282', '#dc2626', 4);
+    h += wire('M 664 282 V 352 Q 664 365 680 365 H 745 V 452 H 305', '#334155', 4);
+    h += wire('M 205 452 H 92 Q 78 452 78 438 V 408', '#334155', 4);
+    // Реостат между ключом и правым выводом? Включаем реостат последовательно справа внизу
+    h += wire('M 745 452 H 780 V 494 H 655', '#334155', 4);
+    h += wire('M 535 494 H 305', '#334155', 4);
+
+    // Источник первичной цепи
+    h += `<g filter="url(#softShadow)">
+      <rect x="44" y="408" width="94" height="64" rx="11" fill="#1e293b"/>
+      <rect x="54" y="417" width="74" height="28" rx="4" fill="#ecfdf5"/>
+      <text x="91" y="437" text-anchor="middle" font-size="15" font-weight="800" font-family="Consolas, monospace" fill="#065f46">${s.reversePrimary ? '−' : ''}${s.supplyU.toFixed(0)} В</text>
+      <text x="91" y="462" text-anchor="middle" font-size="10" fill="#e2e8f0">Источник U</text>
+    </g>`;
+
+    // Реостат (нижний правый модуль первичной цепи)
+    const rx = 535 + ((s.rheostatR - 2) / 38) * 110;
+    h += `<g filter="url(#softShadow)">
+      <rect x="505" y="464" width="175" height="58" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.8"/>
+      <text x="592" y="481" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">Реостат R = ${s.rheostatR} Ом</text>
+      <rect x="532" y="489" width="120" height="12" rx="3" fill="#d97706"/>
+      <line x1="${rx}" y1="483" x2="${rx}" y2="505" stroke="#1e293b" stroke-width="4"/>
+      <text x="592" y="517" text-anchor="middle" font-size="9.5" fill="#64748b">I₁ ≈ ${Math.abs(s.iPrimary).toFixed(2)} А</text>
+    </g>`;
+
+    // Ключ в первичной цепи (кликабельный)
+    const kAngle = s.keyClosed ? 0 : -28;
+    h += `<g class="clickable" data-action="toggleMutualKey" filter="url(#softShadow)">
+      <rect x="190" y="430" width="130" height="74" rx="11" fill="#ffffff" stroke="${s.keyClosed ? '#86efac' : '#fca5a5'}" stroke-width="2.2"/>
+      <circle cx="212" cy="466" r="6" fill="#64748b"/><circle cx="298" cy="466" r="6" fill="#64748b"/>
+      <g transform="rotate(${kAngle} 212 466)"><rect x="212" y="461" width="86" height="9" rx="4" fill="#f59e0b" stroke="#92400e"/></g>
+      <text x="255" y="493" text-anchor="middle" font-size="11.5" font-weight="800" fill="${s.keyClosed ? '#15803d' : '#dc2626'}">${s.keyClosed ? 'Ключ замкнут' : 'Ключ разомкнут'}</text>
+    </g>`;
+
+    // Ось соосности
+    h += `<line x1="285" y1="${coilY}" x2="810" y2="${coilY}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="8 6"/>`;
+    h += `<text x="285" y="${coilY - 8}" font-size="10.5" fill="#64748b">общая ось</text>`;
+
+    // Общий железный сердечник (выезжает слева при включении coreIn)
+    const coreLeft = s.coreIn ? 336 : 214;
+    const coreW = 408 * Math.max(0.15, s.coreFactor);
+    h += `<g filter="url(#softShadow)">
+      <rect x="${coreLeft}" y="${coilY - 17}" width="${s.coreIn ? 408 : 220}" height="34" rx="6" fill="url(#ironGrad)" stroke="#475569" stroke-width="1.8"/>
+      <line x1="${coreLeft + 8}" y1="${coilY - 9}" x2="${coreLeft + (s.coreIn ? 400 : 212)}" y2="${coilY - 9}" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    </g>`;
+
+    // Внешняя катушка 2: рисуем в зависимости от анимации надевания (съезжает справа на первую)
+    const c2Offset = (1 - s.coil2Anim) * 245;
+    const c2x0 = 438 + c2Offset, c2x1 = 644 + c2Offset, c2cy = coilY + (1 - s.coil2Anim) * 72;
+
+    // Задние дуги катушки 2
+    let c2Back = '', c2Front = '';
+    const n2 = 12, step2 = (c2x1 - c2x0) / n2;
+    for (let i = 0; i < n2; i++) {
+      const x = c2x0 + (i + 0.5) * step2;
+      c2Back += `<ellipse cx="${x}" cy="${c2cy}" rx="${step2 * 0.46}" ry="76" fill="none" stroke="#7c3aed" stroke-opacity=".32" stroke-width="5"/>`;
+    }
+    // Катушка 1 (внутренняя) с общим сердечником
+    h += drawCoilHorizontal(396, 686, coilY, 43, 18, '#d97706', true, coreLeft, s.coreIn ? 408 : 220, '');
+    h += `<text x="541" y="${coilY + 108}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9a3412">Катушка 1 (первичная)</text>`;
+
+    if (s.coil2Mounted || c2Offset < 235) {
+      // Полные эллипсы поверх — видно и внутреннюю, и внешнюю катушку
+      h += `<g>${c2Back}`;
+      for (let i = 0; i < n2; i++) {
+        const x = c2x0 + (i + 0.5) * step2;
+        h += `<path d="M ${x - step2 * 0.45} ${c2cy - 74} A ${step2 * 0.45} 76 0 0 1 ${x + step2 * 0.45} ${c2cy - 74}" fill="none" stroke="#7c3aed" stroke-width="5.5" stroke-linecap="round"/>`;
+        h += `<path d="M ${x - step2 * 0.45} ${c2cy + 74} A ${step2 * 0.45} 76 0 0 1 ${x + step2 * 0.45} ${c2cy + 74}" fill="none" stroke="#6d28d9" stroke-width="5.5" stroke-linecap="round"/>`;
+      }
+      h += `</g>`;
+      h += `<rect x="${c2x0 - 8}" y="${c2cy - 78}" width="${c2x1 - c2x0 + 16}" height="156" rx="22" fill="#8b5cf6" fill-opacity=".04" stroke="#7c3aed" stroke-opacity=".38" stroke-dasharray="5 4"/>`;
+      h += `<text x="${(c2x0 + c2x1) / 2}" y="${c2cy - 87}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6d28d9">Катушка 2 (большего диаметра) → к Г</text>`;
+    } else {
+      h += `<g opacity=".8">
+        <rect x="756" y="${coilY - 54}" width="95" height="108" rx="18" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4"/>
+        <text x="803" y="${coilY - 5}" text-anchor="middle" font-size="12" font-weight="800" fill="#6d28d9">Катушка 2</text>
+        <text x="803" y="${coilY + 14}" text-anchor="middle" font-size="10.5" fill="#6d28d9">пока снята</text>
+      </g>`;
+    }
+
+    // Провода катушки 2 к гальванометру
+    if (s.coil2Mounted) {
+      const secCol = Math.abs(s.galvI) > 1.5 ? '#ea580c' : '#6d28d9';
+      h += wire(`M ${c2x1 + 4} ${c2cy - 70} C ${c2x1 + 55} ${c2cy - 120}, ${gCx - 92} ${gCy - 100}, ${gCx - 36} ${gCy + 99}`, '#1e293b', 3.8);
+      h += wire(`M ${c2x1 + 8} ${c2cy + 70} C ${c2x1 + 90} ${c2cy + 135}, ${gCx - 20} ${gCy + 138}, ${gCx + 36} ${gCy + 99}`, '#dc2626', 3.8);
+      h += `<text x="815" y="${coilY - 112}" font-size="11" font-weight="700" fill="${secCol}">Вторичная цепь (только катушка 2 и Г)</text>`;
+    }
+
+    // Полюса катушки 1 и катушки 2
+    if (s.showLabels) {
+      if (prim.left !== '—') {
+        h += poleBadge(370, coilY, prim.left, 14, 'K₁ лев.') + poleBadge(712, coilY, prim.right, 14, 'K₁ прав.');
+      }
+      if (s.coil2Mounted && sec.left !== '—') {
+        h += poleBadge(c2x0 - 32, c2cy - 44, sec.left, 14, 'K₂') + poleBadge(c2x1 + 32, c2cy + 44, sec.right, 14, 'K₂');
+      }
+
+      // Стрелки B1 и Bинд
+      if (s.showFields && prim.left !== '—') {
+        const b1 = s.iPrimary > 0 ? 1 : -1;
+        h += `<line x1="${b1 > 0 ? 355 : 725}" y1="${coilY - 27}" x2="${b1 > 0 ? 725 : 355}" y2="${coilY - 27}" stroke="#2563eb" stroke-width="3.2" marker-end="url(#arrBlue)"/>`;
+        h += `<rect x="488" y="${coilY - 45}" width="106" height="19" rx="5" fill="#eff6ff"/><text x="541" y="${coilY - 31}" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">B₁ (катушки 1)</text>`;
+      }
+      if (s.showFields && s.coil2Mounted && Math.abs(s.galvI) > 1.4) {
+        const bi = s.galvI > 0 ? 1 : -1;
+        h += `<line x1="${bi > 0 ? 430 : 650}" y1="${coilY + 34}" x2="${bi > 0 ? 650 : 430}" y2="${coilY + 34}" stroke="#ea580c" stroke-width="4.5" marker-end="url(#arrOrange)" filter="url(#glowOrange)"/>`;
+        h += `<rect x="468" y="${coilY + 118}" width="148" height="21" rx="6" fill="#fff7ed" stroke="#fdba74"/><text x="542" y="${coilY + 133}" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c">B инд (катушки 2)</text>`;
+      }
+    }
+
+    // Гальванометр во вторичной цепи
+    if (s.coil2Mounted) {
+      h += drawGalvanometer(gCx, gCy, 84, s.manualMode ? s.manualCurrent : s.galvI, 'Г на катушке 2');
+    } else {
+      h += `<g opacity=".55">${drawGalvanometer(gCx, gCy, 84, 0, 'Г пока не подключён к катушке 2')}</g>`;
+    }
+
+    h += `<rect x="716" y="466" width="350" height="52" rx="9" fill="${s.keyClosed ? '#ecfdf5' : '#f8fafc'}" stroke="${s.keyClosed ? '#86efac' : '#cbd5e1'}"/>
+      <text x="891" y="486" text-anchor="middle" font-size="12" font-weight="700" fill="${s.keyClosed ? '#166534' : '#475569'}">${s.keyClosed ? `Ключ замкнут: I₁ = ${Math.abs(s.iPrimary).toFixed(2)} А ${Math.abs(s.iPrimary) > 0.2 ? '— сейчас поток почти постоянен, G → 0' : '— идёт переходный процесс'}` : 'Ключ разомкнут: I₁ = 0 — индукции нет, G на нуле'}</text>
+      <text x="891" y="505" text-anchor="middle" font-size="11" fill="#475569">Сердечник: ${s.coreIn ? 'вставлен в обе катушки' : 'вынут (магнитный поток слабее в ~5 раз)'}</text>`;
+    return h;
+  }
+
+  /* ================= Чистые ч/б схемы для тетради ================= */
+  function cleanDefs() {
+    return `<defs>
+      <marker id="cArr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#111"/>
+      </marker>
+      <marker id="cArrStart" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M10,0 L0,5 L10,10 z" fill="#111"/>
+      </marker>
+    </defs>`;
+  }
+
+  function cWire(d, dash = false, width = 2.2) {
+    return `<path d="${d}" fill="none" stroke="#111" stroke-width="${width}" ${dash ? 'stroke-dasharray="7 5"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+
+  function cArrow(x1, y1, x2, y2, label = '', dash = false, ly = -7) {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    return `${cWire(`M ${x1} ${y1} L ${x2} ${y2}`, dash, 2)}<path d="M ${x1} ${y1} L ${x2} ${y2}" fill="none" stroke="#111" stroke-width="2" marker-end="url(#cArr)" ${dash ? 'stroke-dasharray="6 4"' : ''}/><text x="${mx}" y="${my + ly}" text-anchor="middle" font-size="15" font-weight="700" fill="#111">${label}</text>`;
+  }
+
+  function cMeter(x, y, r = 40, deflection = 'left') {
+    const ang = deflection === 'left' ? -28 : deflection === 'right' ? 28 : 0;
+    const arc = deflection === 'none'
+      ? ''
+      : `<path d="M ${x - 24} ${y - 52} Q ${x} ${y - 66} ${x + 24} ${y - 52}" fill="none" stroke="#111" stroke-width="1.7" marker-end="url(#cArr)" ${deflection === 'left' ? 'transform="scale(-1,1) translate(' + (-2 * x) + ' 0)"' : ''}/>`;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#111" stroke-width="2.4"/>
+      <line x1="${x}" y1="${y}" x2="${x + Math.sin(ang * Math.PI / 180) * (r - 9)}" y2="${y - Math.cos(ang * Math.PI / 180) * (r - 9)}" stroke="#111" stroke-width="2.2"/>
+      <circle cx="${x}" cy="${y}" r="3" fill="#111"/>
+      <text x="${x}" y="${y + 23}" text-anchor="middle" font-size="18" font-weight="700">G</text>
+      <circle cx="${x + r - 3}" cy="${y + 18}" r="3.5" fill="#fff" stroke="#111" stroke-width="1.5"/>
+      <text x="${x + r + 10}" y="${y + 23}" font-size="12">+</text>
+      ${arc}`;
+  }
+
+  function cKey(x, y, closed) {
+    return `<circle cx="${x}" cy="${y}" r="3.5" fill="#111"/><circle cx="${x + 44}" cy="${y}" r="3.5" fill="#111"/>
+      <line x1="${x}" y1="${y}" x2="${x + (closed ? 44 : 38)}" y2="${closed ? y : y - 26}" stroke="#111" stroke-width="2.6"/>
+      <text x="${x + 22}" y="${y + 22}" text-anchor="middle" font-size="13">Ключ ${closed ? '(замкнут)' : '(разомкнут)'}</text>`;
+  }
+
+  function cRheostat(x, y) {
+    return `<rect x="${x}" y="${y - 11}" width="68" height="22" fill="#fff" stroke="#111" stroke-width="2"/>
+      <path d="M ${x + 12} ${y - 11} L ${x + 52} ${y - 31}" stroke="#111" stroke-width="2" marker-end="url(#cArr)"/>
+      <text x="${x + 34}" y="${y - 36}" text-anchor="middle" font-size="14" font-weight="700">R</text>`;
+  }
+
+  function cSource(x, y) {
+    return `<line x1="${x - 14}" y1="${y - 12}" x2="${x + 14}" y2="${y - 12}" stroke="#111" stroke-width="2.2"/>
+      <line x1="${x - 7}" y1="${y}" x2="${x + 7}" y2="${y}" stroke="#111" stroke-width="5"/>
+      <line x1="${x - 14}" y1="${y + 12}" x2="${x + 14}" y2="${y + 12}" stroke="#111" stroke-width="2.2"/>
+      <line x1="${x - 7}" y1="${y + 24}" x2="${x + 7}" y2="${y + 24}" stroke="#111" stroke-width="5"/>
+      <text x="${x - 22}" y="${y - 8}" font-size="13">+</text><text x="${x - 22}" y="${y + 22}" font-size="13">−</text>`;
+  }
+
+  function cSolenoid(x0, x1, y, height = 44, turns = 10, label = 'Катушка 1') {
+    let d = `M ${x0} ${y}`;
+    const w = (x1 - x0) / turns;
+    for (let i = 0; i < turns; i++) {
+      const xa = x0 + i * w;
+      d += ` C ${xa + w * 0.1} ${y - height / 2}, ${xa + w * 0.9} ${y - height / 2}, ${xa + w * 0.5} ${y} C ${xa + w * 0.1} ${y + height / 2}, ${xa + w * 0.9} ${y + height / 2}, ${xa + w} ${y}`;
+    }
+    return `${cWire(d, false, 2)}<text x="${(x0 + x1) / 2}" y="${y + height / 2 + 20}" text-anchor="middle" font-size="13" font-weight="600">${label}</text>`;
+  }
+
+  function cPole(x, y, p) {
+    return p === '—' || !p ? '' : `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="#111" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="800">${p}</text>`;
+  }
+
+  function cleanScheme(key) {
+    let body = `<rect width="920" height="430" fill="#fff"/>`;
+    let explain = [];
+    if (key === 'L3') {
+      body += `<text x="460" y="30" text-anchor="middle" font-size="18" font-weight="800">Рис. Л.3 — калибровка: полюса катушки по направлению отклонения Г</text>`;
+      body += cWire('M 140 145 V 95 H 330') + cRheostat(330, 95) + cWire('M 398 95 H 430 V 185');
+      body += cSolenoid(430, 590, 185, 46, 10, 'Катушка 1');
+      body += `<rect x="412" y="179" width="196" height="12" fill="#eee" stroke="#111" stroke-width="1.6"/>`;
+      body += cWire('M 590 185 H 720 V 245') + cMeter(720, 285, 40, 'right') + cWire('M 720 325 V 365 H 232');
+      body += cKey(188, 365, true) + cWire('M 188 365 H 140 V 169') + cSource(140, 145);
+      body += cArrow(470, 152, 550, 152, 'B катушки', false, -6);
+      body += cPole(412, 185, 'S') + cPole(608, 185, 'N');
+      // Компас справа
+      body += `<circle cx="668" cy="118" r="23" fill="#fff" stroke="#111" stroke-width="2"/><path d="M 652 118 L 682 118" stroke="#111" stroke-width="3" marker-end="url(#cArr)"/><text x="668" y="91" text-anchor="middle" font-size="11">магнитная стрелка: N →</text>`;
+      body += `<rect x="65" y="385" width="790" height="32" fill="#fff" stroke="#111"/><text x="460" y="406" text-anchor="middle" font-size="14" font-weight="700">Результат калибровки: при замыкании ключа G → ВПРАВО (+); правый конец катушки — N, левый — S</text>`;
+      explain = [
+        ['Что видим', 'Ключ замкнут, по цепи течёт постоянный ток. Гальванометр включён последовательно, поэтому его стрелка держится на положительном делении (вправо), а не возвращается в ноль.'],
+        ['Магнитная стрелка', 'Северный (N) конец магнитной стрелки справа от катушки отталкивается от северного полюса N катушки и разворачивается направо; слева южный конец катушки S притягивает N-конец стрелки.'],
+        ['Зачем это нужно', 'Мы запомнили: ток, отклоняющий Г вправо, даёт поле внутри катушки вправо (левый конец S, правый N). В п. 2 клеммы не меняются — калибровка сохраняется.']
+      ];
+    } else if (key.startsWith('L4')) {
+      const mKey = key.match(/^L4_?([NS])_(in|out)$/);
+      const pole = mKey ? mKey[1] : 'N';
+      const isIn = mKey ? mKey[2] !== 'out' : true;
+      const mDir = pole === 'N' ? 1 : -1; // направление B0 в катушке
+      const bInd = isIn ? -mDir : mDir;    // направление Bинд
+      const iPos = bInd > 0;               // положительный ток (Bинд вправо) => G вправо
+      const leftPole = iPos ? 'S' : 'N', rightPole = iPos ? 'N' : 'S';
+      const leadX = isIn ? 300 : 350;
+      body += `<text x="460" y="30" text-anchor="middle" font-size="18" font-weight="800">Рис. Л.4 — сердечник с полюсом ${pole} ${isIn ? 'вдвигается в катушку' : 'выдвигается из катушки'}</text>`;
+      // Сердечник (подносящийся или удаляющийся) и катушка — без наложения обозначений
+      const coreX = isIn ? 222 : 118;
+      body += `<text x="${coreX + 85}" y="62" text-anchor="middle" font-size="11.5">сердечник от U-магнита</text>`;
+      body += `<rect x="${coreX}" y="181" width="172" height="30" fill="#f1f5f9" stroke="#111" stroke-width="2.2"/>`;
+      body += cPole(coreX + 20, 196, pole === 'N' ? 'S' : 'N') + cPole(coreX + 152, 196, pole);
+      body += cArrow(isIn ? coreX + 35 : coreX + 135, 148, isIn ? coreX + 125 : coreX + 45, 148, 'v', false, -7);
+      // Катушка (контур витков без заливки — стержень виден сквозь витки)
+      body += cSolenoid(390, 610, 196, 64, 12, 'Катушка 1');
+      body += `<text x="500" y="56" text-anchor="middle" font-size="11.5" font-weight="700">Полюса катушки (слева / справа)</text>`;
+      body += cPole(390, 78, leftPole) + cPole(610, 78, rightPole);
+      body += cArrow(425, 116, 575, 116, `B₀ ${mDir > 0 ? '→' : '←'}`, false, -7);
+      body += cArrow(425, 268, 575, 268, `B_инд ${bInd > 0 ? '→' : '←'} (правило Ленца)`, true, 20);
+      // Цепь G
+      body += cWire('M 412 216 V 340 H 712') + cMeter(752, 340, 36, iPos ? 'right' : 'left') + cWire('M 788 340 H 588 V 216');
+      body += `<text x="812" y="320" font-size="13" font-weight="700">${iPos ? 'вправо (+)' : 'влево (−)'}</text>`;
+      body += `<rect x="40" y="388" width="840" height="30" fill="#fff" stroke="#111"/><text x="460" y="409" text-anchor="middle" font-size="13.5" font-weight="700">${isIn ? `Поток вдоль B₀ растёт → B_инд против B₀; левый конец ${leftPole} отталкивает приближающийся ${pole}` : `Поток вдоль B₀ убывает → B_инд сонаправлено с B₀; левый конец ${leftPole} притягивает удаляющийся сердечник`}</text>`;
+      explain = [
+        ['Изменение потока', isIn ? `Полюс ${pole} приближается к левому торцу катушки и входит в неё. Магнитное поле B₀ внутри катушки направлено ${mDir > 0 ? 'вправо (→)' : 'влево (←)'}, модуль магнитного потока увеличивается.` : `Сердечник выдвигается влево из катушки. Направление B₀ прежнее (${mDir > 0 ? '→' : '←'}), но модуль потока через катушку уменьшается.`],
+        ['Поле B_инд и полюса', `По правилу Ленца B_инд направлено ${bInd < 0 ? 'влево (←)' : 'вправо (→)'}, то есть ${isIn ? 'против увеличения внешнего потока' : 'по направлению B₀, поддерживая его'}. Левый конец катушки — ${leftPole}, правый — ${rightPole}.`],
+        ['Показание гальванометра', `По калибровке схемы Л.3 это направление тока отклоняет стрелку Г <b>${iPos ? 'вправо (+)' : 'влево (−)'}</b>. После остановки сердечника стрелка возвращается на ноль.`]
+      ];
+    } else {
+      // Л.5 замыкание / размыкание
+      const isClose = key !== 'L5_open';
+      // По калибровке и одинаковой ориентации обмоток: замыкание -> B1 вправо растёт -> G влево, Bинд2 влево
+      const b1 = 1;
+      const bInd = isClose ? -1 : 1;
+      const iPos = bInd > 0;
+      body += `<text x="460" y="30" text-anchor="middle" font-size="18" font-weight="800">Рис. Л.5 — ${isClose ? 'ключ замыкается: ток I₁ в катушке 1 возрастает' : 'ключ размыкается: ток I₁ в катушке 1 убывает'}</text>`;
+      // Внешняя катушка 2 (прямоугольники витков большего диаметра)
+      for (let x = 372; x <= 532; x += 20) {
+        body += `<rect x="${x}" y="122" width="10" height="132" rx="5" fill="none" stroke="#111" stroke-width="2.4"/>`;
+      }
+      body += `<text x="452" y="108" text-anchor="middle" font-size="13" font-weight="700">Катушка 2 (большего диаметра)</text>`;
+      body += cSolenoid(338, 566, 188, 62, 13, '');
+      body += `<rect x="312" y="181" width="280" height="14" fill="#f1f5f9" stroke="#111" stroke-width="1.8"/><text x="452" y="272" text-anchor="middle" font-size="13" font-weight="700">Катушка 1 + общий железный сердечник</text>`;
+      body += cPole(320, 188, 'S') + cPole(584, 188, 'N');
+      if (bInd !== 0) body += cPole(362, 150, bInd < 0 ? 'N' : 'S') + cPole(542, 226, bInd > 0 ? 'N' : 'S');
+      body += cArrow(355, 80, 545, 80, `B₁ ${isClose ? 'растёт' : 'убывает'} →`, false, -7);
+      body += cArrow(355, 292, 545, 292, `B_инд (кат. 2) ${bInd < 0 ? '←' : '→'}`, true, 20);
+      // Первичная цепь внизу слева
+      body += cWire('M 338 188 V 350 H 200') + cKey(156, 350, isClose) + cWire('M 156 350 H 112 V 210');
+      body += cSource(112, 210) + cRheostat(72, 136) + cWire('M 140 136 H 338 V 188');
+      body += `<text x="84" y="292" font-size="13" font-weight="700">Первичная цепь: I₁ ${isClose ? '0 → I' : 'I → 0'}</text>`;
+      // Вторичная цепь к G
+      body += cWire('M 532 254 V 340 H 712') + cMeter(752, 340, 36, iPos ? 'right' : 'left') + cWire('M 788 340 H 586 V 254');
+      body += `<text x="806" y="320" font-size="13" font-weight="700">${iPos ? 'вправо (+)' : 'влево (−)'}</text>`;
+      body += `<rect x="36" y="388" width="848" height="30" fill="#fff" stroke="#111"/><text x="460" y="409" text-anchor="middle" font-size="13.5" font-weight="700">${isClose ? 'Ключ замыкают: поток B₁ через катушку 2 растёт → B_инд против B₁ (←), G влево' : 'Ключ размыкают: поток B₁ через катушку 2 падает → B_инд поддерживает B₁ (→), G вправо'}</text>`;
+      explain = [
+        ['Поле первичной катушки', `Ключ ${isClose ? 'замыкают' : 'размыкают'}: ток I₁ в катушке 1 ${isClose ? 'возрастает от 0 до рабочего значения' : 'падает от рабочего значения до нуля'}. Поле B₁ направлено вправо (→), правый конец катушки 1 — N.`],
+        ['Поле и полюса катушки 2', `Поток через катушку 2 ${isClose ? 'увеличивается' : 'уменьшается'}. По правилу Ленца поле индукционного тока B_инд направлено ${bInd < 0 ? 'влево (←) — против B₁' : 'вправо (→) — по B₁, поддерживая поток'}. Концы катушки 2: слева ${bInd < 0 ? 'N' : 'S'}, справа ${bInd > 0 ? 'N' : 'S'}.`],
+        ['Показание гальванометра', `Стрелка Г кратковременно отклоняется <b>${iPos ? 'вправо (+)' : 'влево (−)'}</b> и возвращается к нулю, как только ток I₁ перестаёт меняться. При постоянном I₁ (ключ долго замкнут) стрелка стоит на нуле.`]
+      ];
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" font-family="Arial, Segoe UI, sans-serif">${cleanDefs()}${body}</svg>`;
+    return { svg, explain };
+  }
+
+  return { drawScene, cleanScheme };
+})();
+
+
+/* Интерфейс, журнал показаний, отчёты, схемы и холст */
+(() => {
+  const M = window.LabModel;
+  const S = M.state;
+  const $ = (id) => document.getElementById(id);
+  const LS_JOURNAL = 'em_induction_journal_v1';
+  const LS_DONE = 'em_induction_done_v1';
+  const LS_CONC = 'em_induction_conclusion_v1';
+
+  let journal = [];
+  let doneSteps = new Set();
+  let toastTimer = null;
+  let uiSpeed = 1;
+  let seenClose = false, seenOpen = false;
+  const chartData = [];
+  let lastChartPush = 0;
+
+  // Безопасное хранилище (на случай ограничений file://)
+  function loadStore() {
+    try {
+      journal = JSON.parse(localStorage.getItem(LS_JOURNAL) || '[]');
+      if (!Array.isArray(journal)) journal = [];
+      doneSteps = new Set(JSON.parse(localStorage.getItem(LS_DONE) || '[]'));
+      const conc = localStorage.getItem(LS_CONC);
+      $('generalConclusion').value = conc || M.DEFAULT_CONCLUSION;
+    } catch (e) {
+      journal = [];
+      $('generalConclusion').value = M.DEFAULT_CONCLUSION;
+    }
+  }
+  function saveStore() {
+    try {
+      localStorage.setItem(LS_JOURNAL, JSON.stringify(journal));
+      localStorage.setItem(LS_DONE, JSON.stringify(Array.from(doneSteps)));
+      localStorage.setItem(LS_CONC, $('generalConclusion').value);
+    } catch (e) { /* работаем в памяти */ }
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function parseNum(v, fallback = 0) {
+    const s = String(v ?? '').replace(',', '.').replace('−', '-').trim();
+    if (s === '' || s === '-' || s === '+') return fallback;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : fallback;
+  }
+  function fmt(n, digits = 1) {
+    return Number(n).toFixed(digits).replace('.', ',');
+  }
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+  M.setToastHandler(toast);
+
+  /* ==================== Вкладки ==================== */
+  function switchTab(name) {
+    document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    if (name === 'journal') renderJournal();
+    if (name === 'schemes') renderCleanScheme();
+  }
+  document.querySelectorAll('.main-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* ==================== Шаги методички ==================== */
+  function renderSteps() {
+    $('stepStrip').innerHTML = M.STEPS.map((s, i) => `
+      <button class="step-chip ${i === S.stepIndex ? 'active' : ''} ${doneSteps.has(i) ? 'done' : ''}" data-step="${i}" title="${esc(s.title)}">
+        <b>${esc(s.short)}</b><small>${esc(s.small)}</small>
+      </button>`).join('');
+    const st = M.STEPS[S.stepIndex];
+    $('stageKicker').textContent = st.group;
+    $('stageTitle').textContent = st.title;
+    $('instructionText').innerHTML = st.text;
+    $('stepDoneCheck').checked = doneSteps.has(S.stepIndex);
+    $('prevStep').disabled = S.stepIndex === 0;
+    $('nextStep').disabled = S.stepIndex === M.STEPS.length - 1;
+    const pct = Math.round(doneSteps.size / M.STEPS.length * 100);
+    $('progressText').textContent = `${doneSteps.size} / ${M.STEPS.length} пунктов`;
+    $('progressBar').style.width = pct + '%';
+  }
+
+  function goStep(index) {
+    M.setupStep(index);
+    renderSteps();
+    renderControls();
+    renderScenarios();
+    updateHeaderTags();
+    chartData.length = 0;
+  }
+
+  function markDone(i, rerender = true) {
+    if (i < 0 || i >= M.STEPS.length) return;
+    const had = doneSteps.has(i);
+    doneSteps.add(i);
+    if (rerender || !had) renderSteps();
+    saveStore();
+  }
+
+  $('stepStrip').addEventListener('click', e => {
+    const b = e.target.closest('[data-step]');
+    if (b) goStep(Number(b.dataset.step));
+  });
+  $('prevStep').addEventListener('click', () => goStep(S.stepIndex - 1));
+  $('nextStep').addEventListener('click', () => goStep(S.stepIndex + 1));
+  $('stepDoneCheck').addEventListener('change', e => {
+    if (e.target.checked) doneSteps.add(S.stepIndex); else doneSteps.delete(S.stepIndex);
+    saveStore();
+    renderSteps();
+  });
+
+  function updateHeaderTags() {
+    const st = M.STEPS[S.stepIndex];
+    $('circuitTag').textContent = st.mode === 'prep' ? 'Рис. Л.3' : st.mode === 'induction' ? 'Рис. Л.4' : 'Рис. Л.5';
+    $('sceneHint').textContent = st.mode === 'induction'
+      ? 'Сердечник можно перетаскивать мышью прямо на схеме'
+      : st.mode === 'prep' ? 'Клик по ключу на схеме замыкает / размыкает его' : 'Клик по ключу на схеме замыкает / размыкает его';
+  }
+
+  /* ==================== Контекстные органы управления ==================== */
+  function renderControls() {
+    const st = M.STEPS[S.stepIndex];
+    let html = '';
+    if (st.mode === 'prep') {
+      html = `
+        <div class="ctrl-section">
+          <div class="btn-grid">
+            <button class="btn ${S.prepKey ? 'btn-accent' : 'btn-primary'}" data-act="prepKey" style="grid-column: span 2">${S.prepKey ? '⚡ Разомкнуть ключ' : '⚡ Замкнуть ключ'}</button>
+          </div>
+          <div class="status-note ${S.prepKey ? 'green' : ''}" id="prepStatusNote">${prepNoteText()}</div>
+        </div>
+        <div class="ctrl-section">
+          <div class="ctrl-title">Магнитная стрелка (проверка полюсов)</div>
+          <button class="btn btn-primary full-width" data-act="prepCompass">🧲 Проверить магнитной стрелкой</button>
+          <div class="btn-grid mt-6">
+            <button class="btn ${S.compassSide === 'left' ? 'selected' : ''}" data-act="compassLeft">Стрелка слева</button>
+            <button class="btn ${S.compassSide === 'right' ? 'selected' : ''}" data-act="compassRight">Стрелка справа</button>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <div class="slider-label"><span>Напряжение источника U</span><b id="lblPrepU">${fmt(S.prepVoltage, 1)} В</b></div>
+          <input type="range" min="2" max="9" step="0.5" value="${S.prepVoltage}" data-slider="prepVoltage">
+          <div class="slider-label"><span>Сопротивление реостата R</span><b id="lblPrepR">${S.prepR} Ом</b></div>
+          <input type="range" min="2" max="40" step="1" value="${S.prepR}" data-slider="prepR">
+          <label class="switch-row mt-6"><input type="checkbox" data-check="prepCore" ${S.prepCore ? 'checked' : ''}> Железный сердечник вставлен в катушку 1</label>
+          <button class="btn btn-ghost full-width" data-act="prepReverse">⇄ Поменять полярность источника (+ / −)</button>
+        </div>`;
+    } else if (st.mode === 'induction') {
+      html = `
+        <div class="ctrl-section">
+          <div class="ctrl-title">Движение сердечника (рис. Л.4)</div>
+          <div class="btn-grid">
+            <button class="btn btn-primary" data-act="insertCore">Вдвинуть в катушку →</button>
+            <button class="btn btn-primary" data-act="removeCore">← Выдвинуть</button>
+          </div>
+          <div class="btn-grid three mt-6">
+            <button class="btn btn-ghost" data-act="pos0" title="Поставить у магнита мгновенно">У магнита</button>
+            <button class="btn btn-ghost" data-act="posHalf">Вход (50%)</button>
+            <button class="btn btn-ghost" data-act="posIn">Внутри</button>
+          </div>
+          <div class="slider-label"><span>Положение сердечника</span><b id="lblCorePos">${Math.round(S.corePos * 100)}%</b></div>
+          <input type="range" min="0" max="100" step="0.5" value="${S.corePos * 100}" id="corePosSlider" data-slider="corePos">
+          <div class="slider-label"><span>Скорость автоопыта</span><b id="lblSpeed">${uiSpeed}×</b></div>
+          <div class="btn-grid three">
+            <button class="btn btn-sm ${uiSpeed === 0.5 ? 'selected' : ''}" data-act="speed05">0,5× медленно</button>
+            <button class="btn btn-sm ${uiSpeed === 1 ? 'selected' : ''}" data-act="speed1">1× обычно</button>
+            <button class="btn btn-sm ${uiSpeed === 2 ? 'selected' : ''}" data-act="speed2">2× быстро</button>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <div class="ctrl-title">Касание полюса U-магнита и полюса сердечника</div>
+          <div class="btn-grid">
+            <button class="btn pole-n" data-act="touchN">К полюсу N магнита</button>
+            <button class="btn pole-s" data-act="touchS">К полюсу S магнита</button>
+          </div>
+          <button class="btn btn-ghost full-width mt-6" data-act="flipCore">⇄ Сменить полюса сердечника (сейчас впереди ${S.leadingPole})</button>
+          <div class="status-note">Передний правый конец сердечника: <b style="color:${S.leadingPole === 'N' ? '#dc2626' : '#2563eb'}">${S.leadingPole}</b>, задний левый: <b>${S.leadingPole === 'N' ? 'S' : 'N'}</b>. Полюса катушки зависят от знака индукционного тока.</div>
+        </div>`;
+    } else {
+      html = `
+        ${!S.coil2Mounted ? `<div class="ctrl-section">
+          <button class="btn btn-accent full-width" data-act="mountCoil2">⊕ Надеть катушку 2 и подключить Г</button>
+          <div class="status-note amber">Пункт 4 ещё не выполнен: наденьте вторую катушку большего диаметра на первую соосно и подключите к ней гальванометр.</div>
+        </div>` : ''}
+        <div class="ctrl-section">
+          <div class="ctrl-title">Ключ первичной цепи (пункт 6)</div>
+          <div class="btn-grid">
+            <button class="btn btn-primary" data-act="keyClose" ${S.keyClosed ? 'disabled' : ''}>Замкнуть ключ</button>
+            <button class="btn btn-accent" data-act="keyOpen" ${!S.keyClosed ? 'disabled' : ''}>Разомкнуть ключ</button>
+          </div>
+          <div class="status-note ${S.keyClosed ? 'green' : ''}" id="mutualStatusNote">${mutualNoteText()}</div>
+          <button class="btn btn-ghost full-width mt-6" data-act="prepL5">⚙ Собрать схему п. 5 заново (сердечник вставлен, ключ открыт)</button>
+        </div>
+        <div class="ctrl-section">
+          <div class="ctrl-title">Параметры цепи катушки 1</div>
+          <div class="slider-label"><span>Напряжение источника U</span><b id="lblU">${S.supplyU} В</b></div>
+          <input type="range" min="2" max="12" step="1" value="${S.supplyU}" data-slider="supplyU">
+          <div class="slider-label"><span>Реостат R (двигайте при замкнутом ключе!)</span><b id="lblR">${S.rheostatR} Ом</b></div>
+          <input type="range" min="2" max="40" step="1" value="${S.rheostatR}" data-slider="rheostatR">
+          <div class="btn-grid mt-6">
+            <button class="btn ${S.coreIn ? 'selected' : ''}" data-act="coreInToggle">${S.coreIn ? 'Вынуть сердечник' : 'Вставить сердечник'}</button>
+            <button class="btn ${S.reversePrimary ? 'selected' : ''}" data-act="reversePrimary">B₁: ${S.reversePrimary ? '← влево' : '→ вправо'}</button>
+          </div>
+          <div class="slider-label"><span>Число витков катушки 2 (отн.)</span><b id="lblTurns">${fmt(S.secondaryTurns, 1)}</b></div>
+          <input type="range" min="0.8" max="2.6" step="0.2" value="${S.secondaryTurns}" data-slider="secondaryTurns">
+        </div>`;
+    }
+    $('contextControls').innerHTML = html;
+  }
+
+  function prepNoteText() {
+    if (!S.prepKey) return 'Ключ разомкнут — тока нет, стрелка Г на нуле. Замкните ключ и посмотрите направление отклонения.';
+    const cur = M.getTargetCurrent();
+    const p = M.getPhysicalPoles();
+    return `Цепь замкнута: стрелка Г отклонена <b>${esc(M.vWord(cur))}</b> (${fmt(cur, 1)} мкА). Левый конец катушки — <b>${p.left}</b>, правый — <b>${p.right}</b>.`;
+  }
+  function mutualNoteText() {
+    if (!S.coil2Mounted) return 'Гальванометр ещё не подключён ко второй катушке — выполните п. 4.';
+    if (S.keyClosed) {
+      return `Ключ замкнут. Если ток установился, <b>стрелка Г на нуле</b> — поток постоянный. Разомкните ключ или сдвиньте реостат, чтобы получить импульс.`;
+    }
+    return 'Ключ разомкнут: в катушке 1 нет тока, стрелка Г на нуле. Замкните ключ — стрелка качнётся.';
+  }
+
+  function renderScenarios() {
+    const mode = M.STEPS[S.stepIndex].mode;
+    let list = [];
+    if (mode === 'prep') {
+      list = [
+        ['prep_close', 'Замкнуть цепь и снять калибровку', 'стрелка держится'],
+        ['prep_open', 'Разомкнуть цепь', 'стрелка → 0']
+      ];
+    } else if (mode === 'induction') {
+      list = [
+        ['L4_N_in', 'N вдвигается в катушку', '→ G влево'],
+        ['L4_N_out', 'N выдвигается из катушки', '→ G вправо'],
+        ['L4_S_in', 'S вдвигается в катушку', '→ G вправо'],
+        ['L4_S_out', 'S выдвигается из катушки', '→ G влево']
+      ];
+    } else {
+      list = [
+        ['L5_close', 'Ключ замыкается', 'краткий импульс'],
+        ['L5_open', 'Ключ размыкается', 'импульс обратно'],
+        ['L5_steady', 'Ключ замкнут, ток постоянный', 'G = 0'],
+        ['L5_rheostat', 'Сдвиг реостата при замкнутом ключе', 'доп. опыт']
+      ];
+    }
+    $('quickScenarios').innerHTML = list.map(([id, label, hint]) =>
+      `<button class="btn btn-ghost scenario-btn" data-scenario="${id}"><span>${label}</span><small>${hint}</small></button>`).join('');
+  }
+
+  // Делегирование кликов по кнопкам управления
+  $('contextControls').addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    doControlAction(btn.dataset.act);
+  });
+
+  $('contextControls').addEventListener('input', e => {
+    const key = e.target.dataset.slider;
+    if (key) {
+      const v = parseNum(e.target.value);
+      if (key === 'corePos') {
+        S.corePos = Math.max(0, Math.min(1, v / 100));
+        S.currentAction = `Изменение положения сердечника ползунком (передний полюс ${S.leadingPole})`;
+        $('lblCorePos').textContent = Math.round(S.corePos * 100) + '%';
+        updateLiveTextOnly();
+        return;
+      }
+      S[key] = v;
+      if (key === 'prepVoltage') $('lblPrepU').textContent = fmt(v, 1) + ' В';
+      if (key === 'prepR') $('lblPrepR').textContent = v + ' Ом';
+      if (key === 'supplyU') $('lblU').textContent = v + ' В';
+      if (key === 'rheostatR') $('lblR').textContent = v + ' Ом';
+      if (key === 'secondaryTurns') $('lblTurns').textContent = fmt(v, 1);
+      if (key === 'rheostatR' && S.keyClosed) {
+        S.currentAction = `Перемещение реостата R = ${v} Ом при замкнутом ключе`;
+      }
+      if ((key === 'prepVoltage' || key === 'prepR') && S.prepKey) {
+        const note = $('prepStatusNote');
+        if (note) note.innerHTML = prepNoteText();
+      }
+    }
+    if (e.target.dataset.check === 'prepCore') {
+      S.prepCore = e.target.checked;
+    }
+  });
+
+  function doControlAction(act) {
+    switch (act) {
+      case 'prepKey': M.actions.prepToggleKey(); markDone(0); renderControls(); break;
+      case 'prepCompass': M.actions.prepCheckCompass(); markDone(0); break;
+      case 'compassLeft': M.actions.prepCheckCompass('left'); markDone(0); renderControls(); break;
+      case 'compassRight': M.actions.prepCheckCompass('right'); markDone(0); renderControls(); break;
+      case 'prepReverse': S.prepReverse = !S.prepReverse; renderControls(); break;
+      case 'insertCore': M.actions.insertCore({ speed: uiSpeed }); markDone(2); renderControls(); break;
+      case 'removeCore': M.actions.removeCore({ speed: uiSpeed }); markDone(3); renderControls(); break;
+      case 'pos0': M.actions.setCorePositionInstant(0); renderControls(); break;
+      case 'posHalf': M.actions.setCorePositionInstant(0.5); renderControls(); break;
+      case 'posIn': M.actions.setCorePositionInstant(0.88); renderControls(); break;
+      case 'speed05': uiSpeed = 0.5; renderControls(); break;
+      case 'speed1': uiSpeed = 1; renderControls(); break;
+      case 'speed2': uiSpeed = 2; renderControls(); break;
+      case 'touchN':
+        M.actions.touchMagnet('N');
+        if (S.stepIndex === 4) markDone(4);
+        renderControls(); break;
+      case 'touchS':
+        M.actions.touchMagnet('S');
+        if (S.stepIndex === 4) markDone(4);
+        renderControls(); break;
+      case 'flipCore':
+        M.actions.flipCore();
+        if (S.stepIndex === 4) markDone(4);
+        renderControls(); break;
+      case 'mountCoil2': M.actions.mountCoil2(); markDone(6); setTimeout(renderControls, 60); renderControls(); break;
+      case 'keyClose':
+        M.actions.toggleKey(true); seenClose = true;
+        if (seenOpen) markDone(8);
+        renderControls(); break;
+      case 'keyOpen':
+        M.actions.toggleKey(false); seenOpen = true;
+        if (seenClose) markDone(8);
+        renderControls(); break;
+      case 'prepL5': M.actions.prepareMutualCircuit(); markDone(7); renderControls(); break;
+      case 'coreInToggle':
+        M.actions.toggleCoreIn();
+        if (S.powerConnected) markDone(7);
+        renderControls(); break;
+      case 'reversePrimary': M.actions.reversePrimary(); renderControls(); break;
+    }
+  }
+
+  // Клики и перетаскивание внутри SVG-сцены
+  const sceneWrap = $('sceneWrap');
+  let draggingCore = false, dragOffsetX = 0, dragPeak = 0, dragStartPos = 0;
+
+  sceneWrap.addEventListener('pointerdown', e => {
+    const coreG = e.target.closest('[data-drag="core"]');
+    if (coreG && M.STEPS[S.stepIndex].mode === 'induction') {
+      e.preventDefault();
+      M.cancelMotion();
+      M.flushPendingLog();
+      draggingCore = true;
+      const pt = svgPoint(e.clientX, e.clientY);
+      const coreCenter = 245 + S.corePos * 290 + 100;
+      dragOffsetX = pt.x - coreCenter;
+      dragStartPos = S.corePos;
+      dragPeak = 0;
+      S.actionPeak = 0;
+      S.currentAction = `Перетаскивание сердечника мышью (полюс ${S.leadingPole})`;
+      sceneWrap.setPointerCapture(e.pointerId);
+      return;
+    }
+    const actEl = e.target.closest('[data-action]');
+    if (!actEl) return;
+    const act = actEl.dataset.action;
+    if (act === 'togglePrepKey') doControlAction('prepKey');
+    else if (act === 'togglePrepReverse') doControlAction('prepReverse');
+    else if (act === 'prepRheostatCycle') { S.prepR = S.prepR >= 35 ? 10 : S.prepR + 6; renderControls(); }
+    else if (act === 'cycleCompass') M.actions.prepCheckCompass(S.compassSide === 'right' ? 'left' : 'right');
+    else if (act === 'touchN') doControlAction('touchN');
+    else if (act === 'touchS') doControlAction('touchS');
+    else if (act === 'toggleMutualKey') doControlAction(S.keyClosed ? 'keyOpen' : 'keyClose');
+  });
+
+  sceneWrap.addEventListener('pointermove', e => {
+    if (!draggingCore) return;
+    const pt = svgPoint(e.clientX, e.clientY);
+    const center = pt.x - dragOffsetX;
+    S.corePos = Math.max(0, Math.min(1, (center - 245 - 100) / 290));
+    const slider = $('corePosSlider');
+    if (slider) slider.value = S.corePos * 100;
+    const lbl = $('lblCorePos');
+    if (lbl) lbl.textContent = Math.round(S.corePos * 100) + '%';
+  });
+
+  function endCoreDrag(e) {
+    if (!draggingCore) return;
+    draggingCore = false;
+    try { sceneWrap.releasePointerCapture(e.pointerId); } catch (err) {}
+    S.actionCount++;
+    const capturedPeak = Math.abs(S.actionPeak) > Math.abs(dragPeak) ? S.actionPeak : dragPeak;
+    const moved = Math.abs(S.corePos - dragStartPos) > 0.015;
+    const finalPeak = moved ? capturedPeak : 0;
+    setTimeout(() => {
+      const snap = M.makeSnapshot({
+        action: `Перетаскивание мышью: сердечник (${S.leadingPole}) ${S.corePos > dragStartPos ? 'вдвигали' : 'выдвигали'}, макс. отклонение`,
+        current: finalPeak,
+        usePeak: false
+      });
+      snap.stepIndex = S.stepIndex;
+      addJournalRow(snap);
+      if (moved && S.stepIndex === 2 && S.corePos > dragStartPos) markDone(2);
+      if (moved && S.stepIndex === 3 && S.corePos < dragStartPos) markDone(3);
+    }, 500);
+  }
+  sceneWrap.addEventListener('pointerup', endCoreDrag);
+  sceneWrap.addEventListener('pointercancel', endCoreDrag);
+
+  function svgPoint(clientX, clientY) {
+    const svg = $('sceneSvg');
+    const pt = svg.createSVGPoint();
+    pt.x = clientX; pt.y = clientY;
+    const ctm = svg.getScreenCTM();
+    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+  }
+
+  $('quickScenarios').addEventListener('click', e => {
+    const b = e.target.closest('[data-scenario]');
+    if (!b) return;
+    const id = b.dataset.scenario;
+    M.runScenario(id);
+    if (id.startsWith('L4_')) {
+      if (id.endsWith('_in') && S.stepIndex === 3) { /* остаёмся на пункте */ }
+      if (S.stepIndex === 2 && id === 'L4_N_in') markDone(2);
+      if (S.stepIndex === 3 && id.endsWith('_out')) markDone(3);
+    }
+    setTimeout(renderControls, 80);
+  });
+
+  // Колбэки модели
+  M.state.onAutoLog = (snap) => addJournalRow(snap);
+  M.state.onAction = (label) => {
+    const mode = M.STEPS[S.stepIndex].mode;
+    if (label.startsWith('Схема Л.5: замыкание')) { seenClose = true; if (seenOpen) markDone(8); }
+    if (label.startsWith('Схема Л.5: размыкание')) { seenOpen = true; if (seenClose) markDone(8); }
+    if (label.startsWith('Вторая катушка')) markDone(6);
+    if (mode === 'prep' && label.includes('Магнитная стрелка')) markDone(0);
+  };
+
+  /* ==================== Ручной режим показаний ==================== */
+  $('manualMode').addEventListener('change', e => {
+    S.manualMode = e.target.checked;
+    $('manualInputs').classList.toggle('disabled-block', !S.manualMode);
+    if (S.manualMode) syncManualPolesFromCurrent();
+    toast(S.manualMode ? 'Режим своих показаний включён: введите ток на шкале' : 'Стенд снова показывает физические показания');
+  });
+  function syncManualPolesFromCurrent() {
+    const cur = Number(S.manualCurrent);
+    if (Math.abs(cur) < 0.8) { S.manualLeftPole = '—'; S.manualRightPole = '—'; }
+    else if (cur > 0) { S.manualLeftPole = 'S'; S.manualRightPole = 'N'; }
+    else { S.manualLeftPole = 'N'; S.manualRightPole = 'S'; }
+    $('manualLeftPole').value = S.manualLeftPole;
+    $('manualRightPole').value = S.manualRightPole;
+  }
+  $('manualCurrent').addEventListener('input', e => {
+    S.manualCurrent = Math.max(-30, Math.min(30, parseNum(e.target.value, 0)));
+    $('manualCurrentRange').value = S.manualCurrent;
+    syncManualPolesFromCurrent();
+  });
+  $('manualCurrentRange').addEventListener('input', e => {
+    S.manualCurrent = parseNum(e.target.value, 0);
+    $('manualCurrent').value = S.manualCurrent;
+    syncManualPolesFromCurrent();
+  });
+  $('manualLeftPole').addEventListener('change', e => S.manualLeftPole = e.target.value);
+  $('manualRightPole').addEventListener('change', e => S.manualRightPole = e.target.value);
+  $('btnCapture').addEventListener('click', () => {
+    const snap = M.actions.captureNow();
+    addJournalRow(snap);
+    toast('Показание записано в таблицу');
+  });
+  $('btnGoJournal').addEventListener('click', () => switchTab('journal'));
+
+  /* ==================== Журнал показаний ==================== */
+  function addJournalRow(snap) {
+    snap.id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    journal.push(snap);
+    saveStore();
+    renderJournalCount();
+    renderJournal();
+  }
+
+  function renderJournalCount() {
+    $('journalCount').textContent = journal.length;
+  }
+
+  function poleSelectHtml(id, field, val) {
+    return `<select class="compact-input ${val === 'N' ? 'pole-pill N' : val === 'S' ? 'pole-pill S' : ''}" data-id="${id}" data-field="${field}">
+      ${['N', 'S', '—'].map(p => `<option value="${p}" ${p === val ? 'selected' : ''}>${p}</option>`).join('')}
+    </select>`;
+  }
+
+  function renderJournal() {
+    renderJournalCount();
+    if (!journal.length) {
+      $('journalBody').innerHTML = `<tr><td colspan="10" style="text-align:center;padding:28px;color:#64748b">Пока записей нет. Выполните действие на стенде — оно запишется автоматически, либо добавьте свою строку формой выше.</td></tr>`;
+      return;
+    }
+    $('journalBody').innerHTML = journal.map((r, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><select class="compact-input" data-id="${r.id}" data-field="stepIndex">
+          ${M.STEPS.map((s, i) => `<option value="${i}" ${Number(r.stepIndex) === i ? 'selected' : ''}>${s.short}</option>`).join('')}
+        </select></td>
+        <td><input type="text" data-id="${r.id}" data-field="action" value="${esc(r.action)}"></td>
+        <td><select class="compact-input" data-id="${r.id}" data-field="direction">
+          ${['вправо (+)', 'влево (−)', 'не отклоняется', 'нет отклонения'].map(d => `<option value="${d}" ${d === r.direction || (d === 'не отклоняется' && r.direction === 'нет отклонения') ? 'selected' : ''}>${d}</option>`).join('')}
+        </select></td>
+        <td style="width:88px"><input type="text" inputmode="decimal" class="compact-input" data-id="${r.id}" data-field="current" value="${String(r.current).replace('.', ',')}"></td>
+        <td style="width:72px">${poleSelectHtml(r.id, 'leftPole', r.leftPole)}</td>
+        <td style="width:72px">${poleSelectHtml(r.id, 'rightPole', r.rightPole)}</td>
+        <td><textarea rows="2" data-id="${r.id}" data-field="note">${esc(r.note)}</textarea></td>
+        <td><span class="badge-src ${r.source === 'user' ? 'user' : 'stand'}">${r.source === 'user' ? 'Мои' : 'Стенд'}</span></td>
+        <td><button class="row-del" data-del="${r.id}" title="Удалить строку">×</button></td>
+      </tr>`).join('');
+  }
+
+  $('journalBody').addEventListener('change', e => {
+    const el = e.target;
+    const id = el.dataset.id, field = el.dataset.field;
+    if (!id || !field) return;
+    const row = journal.find(r => r.id === id);
+    if (!row) return;
+    if (field === 'current') {
+      row.current = Math.max(-99, Math.min(99, parseNum(el.value, 0)));
+      row.direction = M.vWord(row.current);
+    } else if (field === 'direction') {
+      row.direction = el.value;
+      if (el.value.startsWith('вправо') && row.current <= 0) row.current = Math.abs(row.current) || 10;
+      if (el.value.startsWith('влево') && row.current >= 0) row.current = -(Math.abs(row.current) || 10);
+      if (el.value.includes('не отклоня') || el.value === 'нет отклонения') { row.current = 0; row.direction = 'не отклоняется'; }
+    } else if (field === 'stepIndex') {
+      row.stepIndex = Number(el.value);
+    } else {
+      row[field] = el.value;
+    }
+    if (field === 'current' || field === 'direction') {
+      if (Math.abs(row.current) < 0.8) { row.leftPole = '—'; row.rightPole = '—'; }
+      else if (row.current > 0) { row.leftPole = 'S'; row.rightPole = 'N'; }
+      else { row.leftPole = 'N'; row.rightPole = 'S'; }
+      row.source = 'user';
+      renderJournal();
+    }
+    saveStore();
+  });
+
+  $('journalBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]');
+    if (!b) return;
+    journal = journal.filter(r => r.id !== b.dataset.del);
+    saveStore();
+    renderJournal();
+  });
+
+  // Форма ручного добавления
+  $('newStepSelect').innerHTML = M.STEPS.map((s, i) => `<option value="${i}">${s.short} — ${s.small}</option>`).join('');
+  $('newStepSelect').value = '2';
+  $('newCurrent').addEventListener('input', e => {
+    const v = parseNum(e.target.value, NaN);
+    if (!Number.isFinite(v)) return;
+    const dir = M.vWord(v);
+    $('newDirection').value = dir === 'не отклоняется' ? 'нет отклонения' : dir;
+    if (Math.abs(v) < 0.8) { $('newLeftPole').value = '—'; $('newRightPole').value = '—'; }
+    else if (v > 0) { $('newLeftPole').value = 'S'; $('newRightPole').value = 'N'; }
+    else { $('newLeftPole').value = 'N'; $('newRightPole').value = 'S'; }
+  });
+  $('addRowForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const si = Number($('newStepSelect').value);
+    const curRaw = $('newCurrent').value.trim();
+    let dir = $('newDirection').value;
+    let cur = curRaw === '' ? (dir.startsWith('вправо') ? 10 : dir.startsWith('влево') ? -10 : 0) : parseNum(curRaw, 0);
+    if (dir === 'нет отклонения') { dir = 'не отклоняется'; cur = 0; }
+    const mode = M.STEPS[si].mode;
+    let left = $('newLeftPole').value, right = $('newRightPole').value;
+    let note = $('newNote').value.trim();
+    if (!note && $('fillExampleOnBlank').checked) {
+      if (Math.abs(cur) < 0.8) {
+        note = mode === 'prep'
+          ? 'Ток в цепи отсутствует, стрелка Г на нуле.'
+          : 'Магнитный поток через катушку не изменяется (ΔΦ/Δt = 0), поэтому индукционного тока нет и стрелка Г не отклоняется.';
+      } else {
+        note = `Стрелка Г отклоняется ${dir}. Левый конец катушки ${left}, правый ${right}. Магнитное поле индукционного тока направлено так, чтобы противодействовать изменению внешнего магнитного потока, — правило Ленца выполняется.`;
+      }
+    }
+    addJournalRow({
+      stepIndex: si,
+      stepId: M.STEPS[si].short,
+      action: $('newAction').value.trim(),
+      direction: dir,
+      current: cur,
+      leftPole: left,
+      rightPole: right,
+      note,
+      source: 'user',
+      time: S.simTime.toFixed(1)
+    });
+    $('newAction').value = '';
+    $('newCurrent').value = '';
+    $('newNote').value = '';
+    toast('Ваша строка с показаниями добавлена в таблицу');
+  });
+
+  let clearArmed = false, clearTimer = null;
+  $('btnClearJournal').addEventListener('click', e => {
+    if (!clearArmed) {
+      clearArmed = true;
+      e.target.textContent = 'Точно очистить? Нажмите ещё раз';
+      clearTimer = setTimeout(() => { clearArmed = false; e.target.textContent = 'Очистить'; }, 3500);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed = false;
+    e.target.textContent = 'Очистить';
+    journal = [];
+    saveStore();
+    renderJournal();
+    toast('Таблица показаний очищена');
+  });
+
+  function downloadBlob(content, filename, mime) {
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+  }
+
+  $('btnExportCsv').addEventListener('click', () => {
+    const head = ['№', 'Пункт', 'Действие / условие', 'Стрелка G', 'I (мкА)', 'Левый конец', 'Правый конец', 'Вывод / правило Ленца', 'Источник'];
+    const q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
+    const lines = [head.map(q).join(';')];
+    journal.forEach((r, i) => lines.push([
+      i + 1, M.STEPS[Number(r.stepIndex) ?? 0]?.short || r.stepId, r.action, r.direction,
+      String(r.current).replace('.', ','), r.leftPole, r.rightPole, r.note, r.source === 'user' ? 'Свои показания' : 'Виртуальный стенд'
+    ].map(q).join(';')));
+    lines.push('');
+    lines.push(['Общий вывод', q($('generalConclusion').value)].join(';'));
+    downloadBlob('\uFEFF' + lines.join('\r\n'), 'Показания_электромагнитная_индукция.csv', 'text/csv;charset=utf-8');
+    toast('CSV сохранён (открывается в Excel с русскими буквами)');
+  });
+
+  $('btnExportJson').addEventListener('click', () => {
+    downloadBlob(JSON.stringify({ journal, doneSteps: Array.from(doneSteps), conclusion: $('generalConclusion').value }, null, 2),
+      'Лабораторная_индукция_данные.json', 'application/json');
+  });
+  $('importJson').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!Array.isArray(data.journal)) throw new Error('bad');
+        journal = data.journal.map((r, i) => ({ id: 'imp' + i + '_' + Date.now(), ...r }));
+        if (Array.isArray(data.doneSteps)) { doneSteps = new Set(data.doneSteps); renderSteps(); }
+        if (data.conclusion) $('generalConclusion').value = data.conclusion;
+        saveStore();
+        renderJournal();
+        toast('Данные импортированы: ' + journal.length + ' строк');
+      } catch (err) { toast('Не удалось прочитать JSON файл'); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+  $('generalConclusion').addEventListener('input', saveStore);
+
+  /* ==================== Самопроверка ==================== */
+  const quizBody = document.querySelector('.quiz-body');
+  const casePicker = document.createElement('div');
+  casePicker.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;padding:8px;background:#eff6ff;border-radius:8px;';
+  casePicker.innerHTML = `<b style="font-size:12px">Ситуация для проверки:</b>
+    <select id="quizCaseSelect" style="flex:1;min-width:250px;width:auto">
+      ${Object.entries(M.QUIZ_CASES).map(([k, c]) => `<option value="${k}">${esc(c.label)}</option>`).join('')}
+    </select>
+    <button class="btn btn-ghost btn-sm" id="btnShowQuizCase" type="button">Показать на стенде</button>`;
+  quizBody.insertBefore(casePicker, quizBody.children[1]);
+
+  $('quizCaseSelect').addEventListener('change', () => { $('quizResult').innerHTML = ''; });
+  $('btnShowQuizCase').addEventListener('click', () => {
+    const key = $('quizCaseSelect').value;
+    const c = M.QUIZ_CASES[key];
+    if (c.scenario.startsWith('L5')) {
+      const targetStep = 8;
+      if (M.STEPS[S.stepIndex].mode !== 'mutual') goStep(targetStep);
+    } else if (M.STEPS[S.stepIndex].mode !== 'induction') goStep(5);
+    M.runScenario(c.scenario);
+    $('quizDetails').open = false;
+  });
+
+  $('btnCheckQuiz').addEventListener('click', () => {
+    const c = M.QUIZ_CASES[$('quizCaseSelect').value];
+    const okN = $('quizNeedle').value === c.needle;
+    const okF = $('quizField').value === c.field;
+    const okP = $('quizPole').value === c.pole;
+    const all = okN && okF && okP;
+    S.quizScore.total++;
+    if (all) {
+      S.quizScore.correct++;
+      markDone(c.scenario.startsWith('L5') ? 9 : 5);
+    }
+    $('quizResult').innerHTML = `<div class="status-note ${all ? 'green' : 'amber'}">
+      <b>${all ? '✓ Верно! Все три ответа правильные.' : (okN && okF ? 'Частично верно:' : '✗ Пока неверно. Разбор:')}</b>
+      стрелка — ${okN ? '✓' : '✗ ' + needleText(c.needle)}, поле B_инд — ${okF ? '✓' : '✗ ' + fieldText(c.field)}, левый конец — ${okP ? '✓' : '✗ ' + c.pole}.<br>
+      ${esc(c.explain)}<br><small>Счёт самопроверки: ${S.quizScore.correct} из ${S.quizScore.total}</small>
+    </div>`;
+  });
+  function needleText(v) { return v === 'left' ? 'влево (−)' : v === 'right' ? 'вправо (+)' : 'не отклонится'; }
+  function fieldText(v) { return v === 'left' ? 'влево (←)' : v === 'right' ? 'вправо (→)' : 'не создаётся'; }
+
+  /* ==================== Чистые схемы и печать ==================== */
+  function renderCleanScheme() {
+    const key = $('schemeSelect').value;
+    const res = window.LabScene.cleanScheme(key);
+    $('cleanSchemeBox').innerHTML = res.svg;
+    $('schemeExplain').innerHTML = res.explain.map(([t, txt]) => `<div><b>${esc(t)}</b><p style="margin:4px 0 0">${txt}</p></div>`).join('');
+  }
+  $('schemeSelect').addEventListener('change', renderCleanScheme);
+  $('btnDownloadSchemeSvg').addEventListener('click', () => {
+    const res = window.LabScene.cleanScheme($('schemeSelect').value);
+    downloadBlob(res.svg, 'Схема_' + $('schemeSelect').value + '.svg', 'image/svg+xml;charset=utf-8');
+  });
+
+  function buildPrintHTML(onlySchemeKey = null) {
+    const schemeKeys = onlySchemeKey ? [onlySchemeKey] : ['L3', 'L4N_in', 'L4N_out', 'L4S_in', 'L4S_out', 'L5_close', 'L5_open'];
+    const rows = journal.map((r, i) => `<tr>
+      <td>${i + 1}</td><td>${esc(M.STEPS[Number(r.stepIndex)]?.short || r.stepId)}</td><td>${esc(r.action)}</td>
+      <td>${esc(r.direction)}</td><td>${r.current}</td><td>${esc(r.leftPole)}</td><td>${esc(r.rightPole)}</td>
+      <td>${esc(r.note)}</td></tr>`).join('');
+    const schemesHtml = schemeKeys.map(k => `<div style="margin-bottom:10px">${window.LabScene.cleanScheme(k).svg}</div>`).join('');
+    return `
+      <h1>Лабораторная работа № 2. Изучение явления электромагнитной индукции</h1>
+      <p><b>Цель работы:</b> изучить явление электромагнитной индукции и проверить правило Ленца.</p>
+      <p><b>Ученик:</b> ____________________________________ &nbsp;&nbsp; <b>Дата:</b> ${new Date().toLocaleDateString('ru-RU')}</p>
+      <h2>1. Калибровка (подготовительный этап)</h2>
+      <p>При замыкании ключа в схеме Л.3 стрелка гальванометра отклоняется <b>вправо (+)</b>; магнитная стрелка показывает: правый конец катушки — <b>N</b>, левый — <b>S</b>. При переходе к схеме Л.4 порядок соединения клемм гальванометра сохраняется.</p>
+      ${onlySchemeKey ? '' : `<h2>2. Таблица результатов наблюдений</h2>
+      ${journal.length ? `<table><thead><tr><th>№</th><th>Пункт</th><th>Условие опыта</th><th>Стрелка G</th><th>I, мкА</th><th>Левый</th><th>Правый</th><th>Вывод</th></tr></thead><tbody>${rows}</tbody></table>` : '<p>Таблица не заполнена.</p>'}`}
+      <h2>${onlySchemeKey ? 'Схема опыта' : '3. Схемы опытов (Л.3, Л.4, Л.5)'}</h2>
+      <div class="print-schemes">${schemesHtml}</div>
+      ${onlySchemeKey ? '' : `<div class="page-break"></div><h2>4. Проверка правила Ленца</h2>${$('staticLenzMatrix').innerHTML}
+      <h2>5. Вывод</h2><p style="font-size:12px;line-height:1.5">${esc($('generalConclusion').value)}</p>`}
+    `;
+  }
+
+  function doPrint(onlySchemeKey = null) {
+    $('printArea').innerHTML = buildPrintHTML(onlySchemeKey);
+    setTimeout(() => window.print(), 60);
+  }
+  $('btnPrintTop').addEventListener('click', () => doPrint());
+  $('btnPrintScheme').addEventListener('click', () => doPrint($('schemeSelect').value));
+
+  /* ==================== Статическая таблица Ленца ==================== */
+  $('staticLenzMatrix').innerHTML = `
+    <div class="table-wrap"><table class="data-table" style="min-width:560px">
+      <thead><tr><th>Случай</th><th>Поле B₀</th><th>Поток</th><th>B инд</th><th>Левый конец</th><th>Стрелка Г</th></tr></thead>
+      <tbody>
+        <tr><td><b>N</b> вдвигается</td><td>→</td><td>растёт</td><td>←</td><td><b style="color:#dc2626">N</b> (отталкив.)</td><td><b>влево (−)</b></td></tr>
+        <tr><td><b>N</b> выдвигается</td><td>→</td><td>убывает</td><td>→</td><td><b style="color:#2563eb">S</b> (притягивает)</td><td><b>вправо (+)</b></td></tr>
+        <tr><td><b>S</b> вдвигается</td><td>←</td><td>растёт</td><td>→</td><td><b style="color:#2563eb">S</b> (отталкив.)</td><td><b>вправо (+)</b></td></tr>
+        <tr><td><b>S</b> выдвигается</td><td>←</td><td>убывает</td><td>←</td><td><b style="color:#dc2626">N</b> (притягивает)</td><td><b>влево (−)</b></td></tr>
+      </tbody>
+    </table></div>`;
+
+  /* ==================== Холст «Зарисуйте схему» ==================== */
+  const canvas = $('sketchCanvas');
+  const ctx = canvas.getContext('2d');
+  let sketchTool = 'pen', drawing = false, startP = null, lastP = null, snapshot = null;
+  const undoStack = [];
+
+  function clearCanvasRaw() {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    for (let x = 20; x < canvas.width; x += 20) {
+      for (let y = 20; y < canvas.height; y += 20) ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  clearCanvasRaw();
+  pushUndo();
+
+  function pushUndo() {
+    try {
+      undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (undoStack.length > 18) undoStack.shift();
+    } catch (e) {}
+  }
+
+  function cPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+  }
+  function drawArrow(x1, y1, x2, y2) {
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 15 * Math.cos(ang - 0.45), y2 - 15 * Math.sin(ang - 0.45));
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 15 * Math.cos(ang + 0.45), y2 - 15 * Math.sin(ang + 0.45));
+    ctx.stroke();
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    startP = lastP = cPos(e);
+    if (sketchTool === 'line' || sketchTool === 'arrow') snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (sketchTool === 'pen' || sketchTool === 'eraser') {
+      ctx.strokeStyle = sketchTool === 'eraser' ? '#ffffff' : $('sketchColor').value;
+      ctx.lineWidth = sketchTool === 'eraser' ? 24 : 2.6;
+      ctx.beginPath(); ctx.moveTo(lastP.x, lastP.y); ctx.lineTo(lastP.x + 0.1, lastP.y + 0.1); ctx.stroke();
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = cPos(e);
+    if (sketchTool === 'pen' || sketchTool === 'eraser') {
+      ctx.beginPath(); ctx.moveTo(lastP.x, lastP.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    } else {
+      ctx.putImageData(snapshot, 0, 0);
+      ctx.strokeStyle = $('sketchColor').value; ctx.lineWidth = 2.6;
+      if (sketchTool === 'line') { ctx.beginPath(); ctx.moveTo(startP.x, startP.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+      else drawArrow(startP.x, startP.y, p.x, p.y);
+    }
+    lastP = p;
+  });
+  function endSketch(e) {
+    if (!drawing) return;
+    drawing = false;
+    pushUndo();
+  }
+  canvas.addEventListener('pointerup', endSketch);
+  canvas.addEventListener('pointercancel', endSketch);
+
+  document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => {
+    sketchTool = b.dataset.tool;
+    document.querySelectorAll('.tool-btn').forEach(x => x.classList.toggle('active', x === b));
+  }));
+  $('btnClearSketch').addEventListener('click', () => { clearCanvasRaw(); pushUndo(); });
+  canvas.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    if (undoStack.length > 1) { undoStack.pop(); ctx.putImageData(undoStack[undoStack.length - 1], 0, 0); }
+  });
+  $('btnPutSchemeOnCanvas').addEventListener('click', () => {
+    const res = window.LabScene.cleanScheme($('schemeSelect').value);
+    const img = new Image();
+    const blob = new Blob([res.svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      clearCanvasRaw();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(40, 25, canvas.width - 80, canvas.height - 50);
+      ctx.drawImage(img, 65, 25, canvas.width - 130, (canvas.width - 130) * 430 / 920);
+      URL.revokeObjectURL(url);
+      pushUndo();
+      toast('Схема вставлена на холст — можно дописать от руки');
+    };
+    img.src = url;
+  });
+  $('btnSaveSketch').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'Моя_схема_опыта.png';
+    a.click();
+  });
+
+  /* ==================== Модальное окно, прочие кнопки ==================== */
+  const modal = $('theoryModal');
+  $('btnTheoryTop').addEventListener('click', () => modal.hidden = false);
+  $('closeTheoryModal').addEventListener('click', () => modal.hidden = true);
+  modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+  $('btnMethodToStand').addEventListener('click', () => switchTab('stand'));
+  $('btnRun').addEventListener('click', () => { S.running = true; });
+  $('btnPause').addEventListener('click', () => { S.running = false; toast('Время на стенде поставлено на паузу'); });
+  $('btnReset').addEventListener('click', () => {
+    M.resetAll();
+    chartData.length = 0;
+    renderSteps(); renderControls(); renderScenarios();
+    toast('Установка сброшена к начальному состоянию текущего пункта');
+  });
+  $('showFields').addEventListener('change', e => S.showFields = e.target.checked);
+  $('showLabels').addEventListener('change', e => S.showLabels = e.target.checked);
+  $('btnFullscreen').addEventListener('click', () => document.querySelector('.apparatus-card').classList.toggle('fullscreen'));
+
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (['input', 'textarea', 'select'].includes(tag)) return;
+    if (e.code === 'Escape') {
+      modal.hidden = true;
+      document.querySelector('.apparatus-card').classList.remove('fullscreen');
+    }
+    if (e.code === 'KeyK') {
+      const mode = M.STEPS[S.stepIndex].mode;
+      if (mode === 'prep') doControlAction('prepKey');
+      if (mode === 'mutual') doControlAction(S.keyClosed ? 'keyOpen' : 'keyClose');
+    }
+  });
+
+  /* ==================== Цикл обновления ==================== */
+  function updateLiveTextOnly() {
+    const iDisp = M.getDisplayCurrent();
+    const physPoles = M.getPhysicalPoles();
+    const dispLeft = S.manualMode ? S.manualLeftPole : physPoles.left;
+    const dispRight = S.manualMode ? S.manualRightPole : physPoles.right;
+    $('liveCurrent').textContent = (Math.abs(iDisp) < 0.005 ? '0,00' : fmt(iDisp, 2)) + ' мкА';
+    $('liveCurrent').className = iDisp > 0.8 ? 'pos' : iDisp < -0.8 ? 'neg' : '';
+    $('liveDeflection').textContent = M.vWord(iDisp);
+    $('livePoles').textContent = `${dispLeft} / ${dispRight}`;
+    const peak = Math.max(Math.abs(S.actionPeak), Math.abs(S.lastPeak), Math.abs(iDisp));
+    $('livePeak').textContent = fmt(peak, 1) + ' мкА';
+    $('simTime').textContent = fmt(S.simTime, 1);
+    $('actionCounter').textContent = S.actionCount;
+
+    const st = M.STEPS[S.stepIndex];
+    let status = '';
+    if (st.mode === 'prep') status = `Схема Л.3 · ключ ${S.prepKey ? 'замкнут' : 'разомкнут'} · I = ${Math.abs(S.prepI).toFixed(2)} А`;
+    else if (st.mode === 'induction') status = `Схема Л.4 · сердечник ${Math.round(S.corePos * 100)}% · ${Math.abs(S.modelCurrent) > 1.5 ? 'поток меняется — идёт ток' : 'стрелка стремится к нулю'}`;
+    else status = `Схема Л.5 · ключ ${S.keyClosed ? 'замкнут' : 'разомкнут'} · I₁ = ${Math.abs(S.iPrimary).toFixed(2)} А`;
+    if (S.manualMode) status += ' · РУЧНОЙ ВВОД';
+    if (!S.running) status += ' · ПАУЗА';
+    $('sceneStatus').textContent = status;
+
+    const noteP = $('prepStatusNote');
+    if (noteP) noteP.innerHTML = prepNoteText();
+    const noteM = $('mutualStatusNote');
+    if (noteM) noteM.innerHTML = mutualNoteText();
+    const posSlider = $('corePosSlider');
+    if (posSlider && document.activeElement !== posSlider && !draggingCore) posSlider.value = S.corePos * 100;
+    const lblPos = $('lblCorePos');
+    if (lblPos && !draggingCore) lblPos.textContent = Math.round(S.corePos * 100) + '%';
+  }
+
+  function renderLenzPanel() {
+    const L = M.getLenzInfo();
+    const arrowHtml = (sign, colorClass, labelText) => {
+      if (!sign) return `<span class="big-arrow arrow-gray">—</span>`;
+      return `<span class="big-arrow ${colorClass}">${sign > 0 ? '→' : '←'}</span>`;
+    };
+    $('lenzGrid').innerHTML = `
+      <div class="lenz-step"><div class="num">1</div><h4>Внешнее поле и поток</h4>
+        ${L.b0Sign ? arrowHtml(L.b0Sign, 'arrow-blue') : ''}<p>${L.b0Text}</p></div>
+      <div class="lenz-step"><div class="num">2</div><h4>Что меняется</h4><p style="margin-top:6px">${L.changeText}</p></div>
+      <div class="lenz-step"><div class="num">3</div><h4>Индукционное поле</h4>
+        ${arrowHtml(L.bIndSign, 'arrow-orange')}<p><b>B_инд</b> ${L.bIndSign ? (L.bIndSign > 0 ? 'вправо →' : 'влево ←') : 'не создаётся'}</p></div>
+      <div class="lenz-step"><div class="num">4</div><h4>Полюса и стрелка</h4><p>${L.polesText}</p><p style="margin-top:4px">${L.galvText}</p></div>`;
+    $('lenzSummary').innerHTML = (L.manual ? '<b>Ручной режим включён.</b> ' : '') + L.summary;
+    $('lenzSummary').style.display = '';
+    const badge = $('lenzStatusBadge');
+    if (L.manual) { badge.textContent = 'Показаны ваши числа'; badge.className = 'law-badge manual'; }
+    else if (L.active) { badge.textContent = 'Правило Ленца выполняется ✓'; badge.className = 'law-badge'; }
+    else { badge.textContent = 'ΔΦ = 0 → тока нет'; badge.className = 'law-badge idle'; }
+  }
+
+  function renderChart() {
+    let d = '';
+    // сетка и нулевая линия
+    d += `<line x1="0" y1="47.5" x2="1000" y2="47.5" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+    d += `<line x1="0" y1="10" x2="1000" y2="10" stroke="#e2e8f0"/><line x1="0" y1="85" x2="1000" y2="85" stroke="#e2e8f0"/>`;
+    d += `<text x="5" y="14" font-size="10" fill="#94a3b8">+30</text><text x="5" y="45" font-size="10" fill="#94a3b8">0</text><text x="2" y="91" font-size="10" fill="#94a3b8">−30</text>`;
+    if (chartData.length > 1) {
+      const tEnd = chartData[chartData.length - 1].t;
+      const tStart = tEnd - 10;
+      let pts = '';
+      chartData.forEach(p => {
+        const x = (p.t - tStart) / 10 * 1000;
+        if (x < -5) return;
+        const y = 47.5 - Math.max(-32, Math.min(32, p.i)) / 32 * 40;
+        pts += `${x.toFixed(1)},${y.toFixed(1)} `;
+      });
+      d += `<polyline points="${pts}" fill="none" stroke="${S.manualMode ? '#f59e0b' : '#2563eb'}" stroke-width="2.3" stroke-linejoin="round"/>`;
+    }
+    $('chartSvg').innerHTML = d;
+  }
+
+  let lastTs = performance.now(), lastSceneDraw = 0, lastLenzDraw = 0;
+  function loop(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    M.step(dt);
+    if (Math.abs(S.actionPeak) > 1.5) S.lastPeak = S.actionPeak;
+
+    if (ts - lastChartPush > 60) {
+      chartData.push({ t: S.simTime, i: M.getDisplayCurrent() });
+      while (chartData.length && chartData[0].t < S.simTime - 11) chartData.shift();
+      lastChartPush = ts;
+      renderChart();
+    }
+    if (ts - lastSceneDraw > 33) {
+      const markup = window.LabScene.drawScene();
+      const inner = markup.slice(markup.indexOf('>') + 1, markup.lastIndexOf('</svg>'));
+      $('sceneSvg').innerHTML = inner;
+      updateLiveTextOnly();
+      lastSceneDraw = ts;
+    }
+    if (ts - lastLenzDraw > 180) {
+      renderLenzPanel();
+      lastLenzDraw = ts;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Инициализация
+  loadStore();
+  renderJournalCount();
+  renderJournal();
+  renderSteps();
+  renderControls();
+  renderScenarios();
+  renderCleanScheme();
+  renderLenzPanel();
+  updateHeaderTags();
+  // Все изменения журнала, отметок и вывода сохраняются сразу в момент действия.
+  requestAnimationFrame(loop);
+
+  // Экспорт для автоматической проверки и отладки
+  window.__labApp = { M, get journal() { return journal; }, doControlAction, goStep, switchTab, renderJournal };
+})();
+
+</script>
+</body>
+</html>
